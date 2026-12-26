@@ -18,6 +18,20 @@ after(async () => { await h?.close(); });
 const panelHidden = () => h.page.evaluate(() => document.getElementById("sessionsPanel").classList.contains("hidden"));
 const savedRows = () => h.page.locator("#savedSessionsList .session-row");
 
+// Puts a saved session in storage and the Sessions panel open on it, so the tests that
+// restore, delete, or toggle it do not depend on the Save test having run first.
+const seedSession = async () => {
+  const tab = (slug, title, groupId) => ({ url: h.fixture(slug, title), title, pinned: false, groupId });
+  await h.setStorage({ tabview_sessions: [{
+    id: "session_seed", name: "Morning work", timestamp: Date.now(), tabCount: 3,
+    groups: { 7: { title: "Saved Group", color: "cyan" } },
+    windows: [{ windowId: 1, tabs: [tab("one", "One", -1), tab("two", "Two", 7), tab("three", "Three", 7)] }],
+  }] });
+  await h.reload();
+  if (await panelHidden()) await h.page.click("#toggleSessions");
+  await h.until(async () => (await savedRows().count()) === 1, "seeded session row");
+};
+
 test("the Sessions panel opens empty", async () => {
   assert.equal(await panelHidden(), true);
   await h.page.click("#toggleSessions");
@@ -71,6 +85,7 @@ test("a session name containing HTML is shown as text", async () => {
 });
 
 test("Restore reopens the session's tabs in a new window and rebuilds its group", async () => {
+  await seedSession();
   await h.page.evaluate(ids => chrome.tabs.remove(ids), ids);
   await h.until(async () => (await h.tabs()).length === 0, "tabs closed");
 
@@ -92,6 +107,7 @@ test("restoring an unknown session id fails cleanly", async () => {
 });
 
 test("deleting a session removes it from storage and the panel", async () => {
+  await seedSession();
   await savedRows().locator(".session-delete").click();
   await h.waitToast(/Session deleted/);
   assert.deepEqual(await h.send({ type: "getSessions" }), []);
@@ -99,6 +115,7 @@ test("deleting a session removes it from storage and the panel", async () => {
 });
 
 test("the Sessions button toggles the panel closed again", async () => {
+  if (await panelHidden()) await h.page.click("#toggleSessions");
   await h.page.click("#toggleSessions");
   assert.equal(await panelHidden(), true);
 });

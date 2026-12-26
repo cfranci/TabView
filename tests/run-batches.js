@@ -2,9 +2,8 @@
 // Batch-of-5 failure isolation. Usage: node run-batches.js unit|e2e|<glob dir>
 // Runs tests five at a time. When a batch fails, stops, re-runs each of those five
 // alone to name the exact failing tests, and exits 1.
-// e2e tests share one browser per file and build on earlier tests' state, so for e2e each
-// batch is run after the tests before it in the same file (prefix replay). Pass --isolated
-// to run each batch alone instead (this exposes order-dependent tests).
+// Every batch runs alone. Pass --replay to run each batch after the tests before it in the
+// same file instead (a fallback for debugging a test that really needs earlier state).
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -12,7 +11,7 @@ const path = require("node:path");
 const dir = path.join(__dirname, process.argv[2] || "unit");
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const files = fs.readdirSync(dir).filter(f => f.endsWith(".test.js")).sort();
-const ordered = process.argv[2] === "e2e" && !process.argv.includes("--isolated");
+const ordered = process.argv.includes("--replay");
 const jobs = [];
 for (const f of files) {
   const names = [...fs.readFileSync(path.join(dir, f), "utf8").matchAll(/^test\((["'])(.*?)\1\s*,/gm)].map(m => m[2]);

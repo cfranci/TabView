@@ -11,6 +11,9 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - REQ-012#b216 | happy | unit | `tests/unit/req-trace.test.js::store zip file list...`
 - REQ-013#310d | happy | unit | `tests/unit/req-trace.test.js::every env var the helper reads...`
 - REQ-014#4928 | happy | unit | `tests/unit/req-trace.test.js::CI runs the unit suite...`
+- REQ-019#a475 | happy | unit | `tests/unit/req-trace.test.js::DEV and TEST builds get a marked name and a solid colored frame...` (builds via `scripts/build-env.py`)
+- REQ-020#8710 | edge | unit | `tests/unit/req-trace.test.js::the DEV and TEST frame colors differ...` (fail-before: set TEST color equal to DEV, test fails)
+- REQ-021#ce5f | edge | unit | `tests/unit/req-trace.test.js::building DEV or TEST leaves the committed manifest and icon untouched`
 
 ## Covered by existing tests, token not yet added (Round 2: add tokens when each test is next touched, to avoid marker-only diffs)
 
@@ -20,7 +23,15 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - REQ-017#d079 | e2e | `tests/e2e/tab-actions.test.js`, `tests/e2e/manager.test.js`
 - REQ-018#080f | e2e | `tests/e2e/local-models.test.js`
 
-## Round 1 results
+## Round 2 results
+
+- Unit: 30 tests (27 + 3 new frame tests) in 6 batches of 5: all pass.
+- E2E: 123 tests in 27 batches of 5, each batch run alone (no prior-test replay): all pass. Whole-suite run also passes.
+- Coupling fixed: `ai.test.js` tests 11-15 now reset their own state (`resetForAi`); tests 16 and 19 seed their own provider and key state; `sessions.test.js` tests 7, 8, 9 seed a session (`seedSession`). Isolated batch failures found and fixed on the way: ai batch 3 (5 tests), ai batch 4 (2 tests), sessions batch 19 (3 tests).
+- `manager.js` drag and drop moved to `manager-dnd.js` with no behavior change; the drag and drop e2e tests still pass.
+- Manual: open `build/TabView-DEV` and `build/TabView-TEST` unpacked in Chrome and confirm the toolbar icon shows the orange or blue frame (style confirmation is a Needs CF item).
+
+## Round 1 results (historical)
 
 - Unit: 27 tests (20 existing + 7 new) in 6 batches of 5: all pass.
 - E2E: 123 tests in 27 batches of 5 (prefix replay): all pass. Whole-suite run: 123/123.

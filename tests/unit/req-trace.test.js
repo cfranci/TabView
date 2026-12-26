@@ -67,3 +67,48 @@ test("REQ-014#4928 CI runs the unit suite with node --test on a pinned Node vers
   assert.match(wf, /node --test\s+"unit\/\*\.test\.js"/);
   assert.match(wf, /pull_request/);
 });
+
+// ── DEV/TEST environment frame (REQ-019..021). Needs python3 + Pillow, a maintainer tool. ──
+const { spawnSync } = require("node:child_process");
+const os = require("node:os");
+const py = (...args) => {
+  const r = spawnSync("python3", [path.join(ROOT, "scripts/build-env.py"), ...args], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout;
+};
+const inspect = png => JSON.parse(py("--inspect", png));
+const buildEnv = env => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), `tabview-${env}-`));
+  py(env, "--out", out);
+  return out;
+};
+
+test("REQ-019#a475 DEV and TEST builds get a marked name and a solid colored frame on all four edges", () => {
+  for (const [env, label] of [["dev", "DEV"], ["test", "TEST"]]) {
+    const out = buildEnv(env);
+    const m = JSON.parse(fs.readFileSync(path.join(out, "manifest.json"), "utf8"));
+    assert.equal(m.name, `TabView (${label})`);
+    const ring = inspect(path.join(out, "icon128.png"));
+    assert.deepEqual(ring.size, [128, 128]);
+    assert.equal(ring.edge_colors.length, 1, "one solid color all around the edge");
+    assert.match(ring.edge_colors[0], /ff$/, "fully opaque frame");
+  }
+});
+
+test("REQ-020#8710 the DEV and TEST frame colors differ from each other and from the production icon edge", () => {
+  const dev = inspect(path.join(buildEnv("dev"), "icon128.png")).edge_colors;
+  const tst = inspect(path.join(buildEnv("test"), "icon128.png")).edge_colors;
+  const prod = inspect(path.join(ROOT, "icon128.png")).edge_colors;
+  assert.notDeepEqual(dev, tst);
+  for (const c of [...dev, ...tst]) assert.ok(!prod.includes(c), `${c} appears on the production edge`);
+});
+
+test("REQ-021#ce5f building DEV or TEST leaves the committed manifest and icon untouched", () => {
+  const before = ["manifest.json", "icon128.png"].map(f => fs.readFileSync(path.join(ROOT, f)));
+  const out = buildEnv("dev");
+  const after = ["manifest.json", "icon128.png"].map(f => fs.readFileSync(path.join(ROOT, f)));
+  assert.deepEqual(after, before);
+  assert.notDeepEqual(fs.readFileSync(path.join(out, "icon128.png")), before[1], "the built icon is a different file");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8")).name, "TabView");
+  assert.throws(() => { py("prod"); }, /Usage|Build a loadable|status/s, "unknown env is refused");
+});

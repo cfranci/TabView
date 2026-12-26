@@ -3,7 +3,7 @@
 # Usage: scripts/build-store-zip.sh   ->  build/TabView-<version>-store.zip
 set -euo pipefail
 cd "$(dirname "$0")/.."
-FILES=(manifest.json background.js manager.html manager.css manager.js organize.js icon128.png)
+FILES=(manifest.json background.js manager.html manager.css manager-dnd.js manager.js organize.js icon128.png)
 VERSION=$(python3 -c 'import json;print(json.load(open("manifest.json"))["version"])')
 if [ -n "$(git status --porcelain -- "${FILES[@]}")" ]; then
   echo "Uncommitted changes in extension files; commit first so the zip matches git." >&2; exit 1

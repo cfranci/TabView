@@ -1,6 +1,6 @@
 # TabView
 
-Chrome MV3 extension: visual tab grid, organizer, AI features. No build step, no backend.
+Chrome MV3 extension: visual tab grid, organizer, AI features. No build step, no backend. Source files: `manager.js` (UI), `manager-dnd.js` (drag and drop), `organize.js`, `background.js`.
 
 ## cf-flow
 
@@ -9,5 +9,5 @@ Follows `~/Projects/cf-flow` (`WORKFLOW.md`, `TESTING-METHODOLOGY.md`). Tier: MV
 - Requirements: `REQUIREMENTS.md` (`REQ-###` lines). Test plan: `TEST-PLAN.md`. Tag tests with `REQ-####hash` (`flow trace --token REQ-###`).
 - Branches: MVP goes through `dev`, then CF chooses `dev` or `main`. Never push or merge without CF.
 - Tests (from `tests/`): `npm run test:unit`, `npm run test:e2e`. Batches of 5 for failure isolation: `npm run batches:unit` or `npm run batches:e2e`.
-- Environment icon rule: any non-production build or account icon must carry a visible DEV or TEST border frame. An unframed icon means production (`icon128.png`).
+- Environment icon rule: any non-production build or account icon must carry a visible DEV or TEST border frame. An unframed icon means production (`icon128.png`). `python3 scripts/build-env.py dev|test` builds a framed copy under `build/` (needs Pillow).
 - Open product questions are in `REQUIREMENTS.md` under Open questions; do not guess them.

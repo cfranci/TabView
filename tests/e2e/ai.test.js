@@ -21,6 +21,20 @@ const useFakeModel = async () => {
   h.server.llmMode = "ok";
   h.server.llmCalls.length = 0;
 };
+// Puts the page in the state tests 11 to 15 expect, so each can run alone:
+// fake local model on, tabs t2..t5 open in order, no saved custom prompts.
+const TITLES = { t1: "Quarterly budget", t2: "Budget review notes", t3: "Flight to Lisbon", t4: "Lisbon hotels", t5: "Random article" };
+const resetForAi = async (slugs = ["t2", "t3", "t4", "t5"]) => {
+  if ((await h.slugs()).join() !== slugs.join()) {
+    await h.page.evaluate(async () => {
+      const me = (await chrome.tabs.getCurrent()).id;
+      await chrome.tabs.remove((await chrome.tabs.query({})).filter(t => t.id !== me).map(t => t.id));
+    });
+    await h.open(slugs.map(slug => ({ slug, title: TITLES[slug] })));
+  }
+  await h.page.evaluate(() => chrome.storage.local.remove("tabview_prompts"));
+  await useFakeModel();
+};
 const modalHidden = () => h.page.evaluate(() => document.getElementById("aiModal").classList.contains("hidden"));
 
 test("with no key, AI buttons are disabled and the AI search toggle sends you to Settings", async () => {
@@ -174,6 +188,7 @@ test("Suggest Closes lists flagged tabs with reasons, ignores unknown ids, and c
 });
 
 test("AI search ranks matching cards first with rank badges; toggling off restores normal search", async () => {
+  await resetForAi();
   await h.page.click("#aiSearchToggle");
   assert.match(await h.page.getAttribute("#searchInput", "placeholder"), /Describe what you're looking for/);
   await h.page.fill("#searchInput", "my trip");
@@ -192,6 +207,7 @@ test("AI search ranks matching cards first with rank badges; toggling off restor
 });
 
 test("hovering a card shows an AI summary, and the second hover uses the cache", async () => {
+  await resetForAi();
   // Park the pointer and reload so no summary is cached from an earlier test's mouse movement.
   await h.page.mouse.move(5, 5);
   await h.reload();
@@ -209,6 +225,7 @@ test("hovering a card shows an AI summary, and the second hover uses the cache",
 });
 
 test("a custom prompt is sent to the model, with the required format still appended; Reset restores the default", async () => {
+  await resetForAi();
   await h.page.click("#openSettings");
   await h.page.selectOption("#promptSelect", "suggestcloses");
   const original = await h.page.inputValue("#promptText");
@@ -243,6 +260,7 @@ test("a custom prompt is sent to the model, with the required format still appen
 });
 
 test("a model error is shown to the user and nothing changes", async () => {
+  await resetForAi();
   h.server.llmMode = "error";
   await h.page.click("#aiAutoGroup");
   await h.waitToast(/model exploded/);
@@ -251,6 +269,7 @@ test("a model error is shown to the user and nothing changes", async () => {
 });
 
 test("a non-JSON model reply is reported as malformed for every JSON feature", async () => {
+  await resetForAi();
   h.server.llmMode = "garbage";
   const tabs = [{ id: 1, title: "a", url: "https://a.com" }, { id: 2, title: "b", url: "https://b.com" }];
   for (const msg of [{ type: "aiAutoGroup", tabs }, { type: "aiSuggestCloses", tabs }, { type: "aiSearch", query: "q", tabs }]) {
@@ -261,7 +280,7 @@ test("a non-JSON model reply is reported as malformed for every JSON feature", a
 });
 
 test("an unreachable local model gives a readable error", async () => {
-  await h.setStorage({ tabview_local_host: "http://127.0.0.1:1" });
+  await h.setStorage({ tabview_provider: "local", tabview_local_model: "fake-model:latest", tabview_local_host: "http://127.0.0.1:1" });
   const r = await h.send({ type: "aiTabSummary", tab: { id: 1, title: "x", url: "https://x.com" } });
   assert.equal(r.success, false);
   assert.match(r.error, /Can't reach a model server at http:\/\/127\.0\.0\.1:1/);
@@ -287,6 +306,10 @@ test("keys are saved to persistent storage by default and not to session storage
 });
 
 test("'forget keys when the browser closes' moves keys to memory-only storage, and new keys follow", async () => {
+  // Own setup: a saved persistent Anthropic key, nothing in session storage, setting off.
+  await h.page.evaluate(() => chrome.storage.session.remove("tabview_api_key"));
+  await h.setStorage({ tabview_provider: "anthropic", tabview_api_key: "sk-ant-persist-1", tabview_keys_session_only: false });
+  await h.reload();
   await openSettingsPanel();
   await h.page.check("#sessionOnlyKeys");
   await h.until(async () => (await sessionGet("tabview_api_key")) === "sk-ant-persist-1", "existing key moved to session storage");

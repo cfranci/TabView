@@ -98,6 +98,10 @@ npm run batches:unit   # or batches:e2e: run in batches of 5 and name the failin
 - `tests/e2e` loads the unpacked extension in headless Chromium and drives the real manager page against local fixture pages: rendering, captures, search, sorting, selection, grouping, windows, drag and drop, sessions, settings, the organizer, Cleanup, the sidebar, and the AI features (answered by a fake local model server, so no key is needed).
 - Tab discarding is stubbed in the browser tests: really discarding a tab crashes Chromium while a test driver is attached to it.
 
+## DEV and TEST builds
+
+`python3 scripts/build-env.py dev` (or `test`) writes a loadable copy to `build/TabView-DEV` (or `-TEST`) with the name marked and an orange (DEV) or blue (TEST) framed icon. An unframed icon is the production build. Needs Pillow.
+
 ## Permissions
 
 | Permission | Purpose |

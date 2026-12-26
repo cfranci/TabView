@@ -68,7 +68,7 @@ Names only. No secrets.
 
 ## Environment identity (CF standing rule)
 
-Any app or account icon for a non-production environment must carry a visible **DEV** or **TEST** border frame. An unframed icon means production. `icon128.png` is the production icon and stays unframed. A dev or test build must ship a framed icon and a name with a DEV or TEST marker.
+Any app or account icon for a non-production environment must carry a visible **DEV** or **TEST** border frame. An unframed icon means production. `icon128.png` is the production icon and stays unframed. A dev or test build must ship a framed icon and a name with a DEV or TEST marker. `scripts/build-env.py dev|test` builds a loadable copy under `build/` with an orange (DEV) or blue (TEST) 10px border and a labeled bottom band (default style chosen in Round 2; style confirmation is a Needs CF item).
 
 ## Acceptance criteria
 
@@ -92,6 +92,9 @@ One line each (the check hashes the line). Never reuse or renumber an ID; mark `
 - REQ-016 [active] Given saved sessions, When the user saves and restores, Then the tabs are recreated and crash-recovery snapshots stay local.
 - REQ-017 [active] Given selected tabs, When the user groups, discards, closes, or merges windows, Then the real Chrome tabs and groups change to match.
 - REQ-018 [active] Given a local model server address, When the user connects, Then models are listed, the first is picked, and AI features are enabled.
+- REQ-019 [active] Given a DEV or TEST build is made with `scripts/build-env.py`, When its manifest and icon are inspected, Then the name carries a DEV or TEST marker and the 128px icon has a solid colored border on all four edges with a DEV or TEST label.
+- REQ-020 [active] Given the DEV frame, the TEST frame, and the production icon, When their outer edge pixels are compared, Then the DEV and TEST colors differ from each other and from every production edge pixel.
+- REQ-021 [active] Given a DEV or TEST build is made, When it finishes, Then the committed manifest.json and icon128.png are unchanged and the output is a separate folder under build/.
 
 ## Open questions
 
@@ -102,4 +105,4 @@ Each unanswered item is a `Needs CF` YouTrack task. Do not guess.
 - [ ] Create `dev` branch from `main`, and push this work branch? → Needs CF
 - [ ] Move `screenshot.png` (1.2 MB, README image) out of git or compress it? → Needs CF
 - [ ] Is the macOS swipe helper in scope for the product, or a separate project? → Needs CF
-- [ ] Which non-production build mechanism produces the DEV/TEST framed icon (none exists yet)? → Needs CF
+- [ ] Confirm the DEV/TEST frame style (orange DEV, blue TEST, 10px border plus labeled band, `scripts/build-env.py`) or give a different style → Needs CF
