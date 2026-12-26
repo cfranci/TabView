@@ -116,8 +116,27 @@ function normalizeLocalHost(host) {
   return h.replace(/\/+$/, "").replace(/\/v1$/i, "");
 }
 
+// API keys are in chrome.storage.local, or chrome.storage.session when the user
+// chose "forget my keys when the browser closes". Both are readable only from
+// TabView's own contexts; the session area is explicitly locked to them too.
+const KEY_NAMES = ["tabview_api_key", "tabview_openrouter_key", "tabview_local_key"];
+chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" });
+chrome.storage.session.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" });
+
+async function readKeys() {
+  const [persisted, session] = await Promise.all([
+    chrome.storage.local.get(KEY_NAMES),
+    chrome.storage.session.get(KEY_NAMES),
+  ]);
+  return { ...persisted, ...session };
+}
+async function readKey(name) {
+  const all = await readKeys();
+  return { [name]: all[name] };
+}
+
 async function getLocalServer(hostOverride) {
-  const data = await chrome.storage.local.get(["tabview_local_host", "tabview_local_key"]);
+  const data = { ...(await chrome.storage.local.get(["tabview_local_host"])), ...(await readKey("tabview_local_key")) };
   return {
     host: normalizeLocalHost(hostOverride || data.tabview_local_host),
     key: data.tabview_local_key || "",
@@ -482,13 +501,11 @@ const OLLAMA_DEFAULT_HOST = "http://localhost:11434";
 async function getAIConfig() {
   const data = await chrome.storage.local.get([
     "tabview_provider",
-    "tabview_api_key",
-    "tabview_openrouter_key",
     "tabview_openrouter_model",
     "tabview_local_model",
     "tabview_local_host",
-    "tabview_local_key",
   ]);
+  Object.assign(data, await readKeys());
   let provider = data.tabview_provider;
   if (provider !== "anthropic" && provider !== "openrouter" && provider !== "local") {
     // No explicit choice yet: infer from whichever key exists so a saved

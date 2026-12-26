@@ -148,9 +148,11 @@ test("Edit order rules opens Settings with the defaults; Save and Reset persist"
 
 test("Cleanup lists duplicates and empty tabs with reasons and closes only the ticked ones", async () => {
   await h.open(["keep", "dup", "dup", { url: "about:blank" }]);
-  // Cards can render before every tab's final URL is known; wait until the
-  // duplicate pair and the blank tab are all visible, or Cleanup sees fewer.
-  await h.until(() => h.page.evaluate(() => {
+  // A blank tab can render with an empty URL and the manager gets no event when
+  // it becomes about:blank, so re-read the tabs until the duplicate pair and the
+  // blank tab are all present, or Cleanup sees fewer than 2.
+  await h.until(() => h.page.evaluate(async () => {
+    await loadAllWindows();
     const urls = [...document.querySelectorAll(".tab-card")].map(c => c.dataset.url || "");
     return urls.filter(u => /\/dup\?/.test(u)).length === 2 && urls.includes("about:blank");
   }), "duplicate pair and blank tab rendered with final URLs");

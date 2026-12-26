@@ -16,6 +16,9 @@ const openSettingsBtn = document.getElementById("openSettings");
 const apiKeyInput = document.getElementById("apiKeyInput");
 const saveApiKeyBtn = document.getElementById("saveApiKey");
 const clearApiKeyBtn = document.getElementById("clearApiKey");
+const sessionOnlyKeys = document.getElementById("sessionOnlyKeys");
+const clearAllKeysBtn = document.getElementById("clearAllKeys");
+const keyStorageStatus = document.getElementById("keyStorageStatus");
 const apiKeyStatus = document.getElementById("apiKeyStatus");
 const providerSelect = document.getElementById("providerSelect");
 const anthropicSettings = document.getElementById("anthropicSettings");
@@ -130,6 +133,38 @@ if (sortSelect) {
   setupAutoRefresh();
 })();
 
+// ── API key storage ──
+// Keys live in chrome.storage.local (persistent) or, if the user opts in, in
+// chrome.storage.session (memory only, gone when the browser closes). Both are
+// readable only from TabView's own pages, never from web pages. Reads merge the
+// two; a write goes to the chosen area and removes the key from the other.
+const KEY_NAMES = ["tabview_api_key", "tabview_openrouter_key", "tabview_local_key"];
+const SESSION_ONLY_PREF = "tabview_keys_session_only";
+
+async function readKeys() {
+  const [persisted, session] = await Promise.all([
+    chrome.storage.local.get(KEY_NAMES),
+    chrome.storage.session.get(KEY_NAMES),
+  ]);
+  return { ...persisted, ...session };
+}
+
+async function keysSessionOnly() {
+  return !!(await chrome.storage.local.get(SESSION_ONLY_PREF))[SESSION_ONLY_PREF];
+}
+
+async function saveKeys(values) {
+  const sessionOnly = await keysSessionOnly();
+  const [keep, drop] = sessionOnly ? [chrome.storage.session, chrome.storage.local]
+                                   : [chrome.storage.local, chrome.storage.session];
+  await keep.set(values);
+  await drop.remove(Object.keys(values));
+}
+
+async function removeKeys(names) {
+  await Promise.all([chrome.storage.local.remove(names), chrome.storage.session.remove(names)]);
+}
+
 // ── Settings ──
 async function loadSettings() {
   const data = await chrome.storage.local.get([
@@ -141,7 +176,10 @@ async function loadSettings() {
     "tabview_local_host",
     "tabview_local_key",
     "tabview_autorefresh_min",
+    SESSION_ONLY_PREF,
   ]);
+  Object.assign(data, await readKeys());
+  sessionOnlyKeys.checked = !!data[SESSION_ONLY_PREF];
   let provider = data.tabview_provider;
   if (provider !== "anthropic" && provider !== "openrouter" && provider !== "local") {
     // Infer from whichever key exists so a saved OpenRouter key works without
@@ -270,10 +308,9 @@ async function connectLocalServer() {
     localStatus.className = "settings-status err";
     return;
   }
-  const toSave = { tabview_local_host: host };
+  await chrome.storage.local.set({ tabview_local_host: host });
   const key = localKeyInput.value.trim();
-  if (key) toSave.tabview_local_key = key;
-  await chrome.storage.local.set(toSave);
+  if (key) await saveKeys({ tabview_local_key: key });
   if (key) {
     localKeyInput.value = "";
     localKeyInput.placeholder = "••••••••••••••• (saved)";
@@ -425,7 +462,7 @@ providerSelect.addEventListener("change", async () => {
   aiProvider = (v === "openrouter" || v === "local") ? v : "anthropic";
   await chrome.storage.local.set({ tabview_provider: aiProvider });
   // Recompute whether the now-active provider is configured.
-  const data = await chrome.storage.local.get(["tabview_api_key", "tabview_openrouter_key", "tabview_local_model"]);
+  const data = { ...(await chrome.storage.local.get(["tabview_local_model"])), ...(await readKeys()) };
   hasOpenrouterKey = !!data.tabview_openrouter_key;
   hasLocalModel = !!data.tabview_local_model;
   hasApiKey = aiProvider === "openrouter" ? hasOpenrouterKey
@@ -435,6 +472,30 @@ providerSelect.addEventListener("change", async () => {
   updateApiKeyUI();
   const label = aiProvider === "openrouter" ? "OpenRouter" : aiProvider === "local" ? "Local model" : "Anthropic";
   toast(`Provider: ${label}`);
+});
+
+sessionOnlyKeys.addEventListener("change", async () => {
+  const sessionOnly = sessionOnlyKeys.checked;
+  await chrome.storage.local.set({ [SESSION_ONLY_PREF]: sessionOnly });
+  const current = await readKeys(); // move whatever is saved into the chosen area
+  if (Object.keys(current).length) await saveKeys(current);
+  keyStorageStatus.textContent = sessionOnly
+    ? "Keys are now kept in memory only and will be forgotten when the browser closes."
+    : "Keys are now saved on this device between sessions.";
+  keyStorageStatus.className = "settings-status ok";
+});
+
+clearAllKeysBtn.addEventListener("click", async () => {
+  await removeKeys(KEY_NAMES);
+  hasOpenrouterKey = false;
+  hasApiKey = aiProvider === "local" ? hasLocalModel : false;
+  apiKeyInput.placeholder = "sk-ant-...";
+  openrouterKeyInput.placeholder = "sk-or-...";
+  localKeyInput.placeholder = "Leave empty for Ollama and LM Studio";
+  updateApiKeyUI();
+  keyStorageStatus.textContent = "All saved API keys were removed from this browser.";
+  keyStorageStatus.className = "settings-status ok";
+  toast("All API keys cleared");
 });
 
 saveApiKeyBtn.addEventListener("click", async () => {
@@ -449,14 +510,14 @@ saveApiKeyBtn.addEventListener("click", async () => {
     apiKeyStatus.className = "settings-status err";
     return;
   }
-  await chrome.storage.local.set({ tabview_api_key: key });
+  await saveKeys({ tabview_api_key: key });
   if (aiProvider === "anthropic") hasApiKey = true;
   updateApiKeyUI();
   toast("Anthropic key saved");
 });
 
 clearApiKeyBtn.addEventListener("click", async () => {
-  await chrome.storage.local.remove("tabview_api_key");
+  await removeKeys(["tabview_api_key"]);
   if (aiProvider === "anthropic") hasApiKey = false;
   apiKeyInput.placeholder = "sk-ant-...";
   updateApiKeyUI();
@@ -472,7 +533,8 @@ saveOpenrouterKeyBtn.addEventListener("click", async () => {
   }
   // Saving an OpenRouter key also selects OpenRouter as the active provider, so
   // the AI features start using it immediately.
-  await chrome.storage.local.set({ tabview_openrouter_key: key, tabview_provider: "openrouter" });
+  await saveKeys({ tabview_openrouter_key: key });
+  await chrome.storage.local.set({ tabview_provider: "openrouter" });
   hasOpenrouterKey = true;
   aiProvider = "openrouter";
   hasApiKey = true;
@@ -483,7 +545,7 @@ saveOpenrouterKeyBtn.addEventListener("click", async () => {
 });
 
 clearOpenrouterKeyBtn.addEventListener("click", async () => {
-  await chrome.storage.local.remove("tabview_openrouter_key");
+  await removeKeys(["tabview_openrouter_key"]);
   hasOpenrouterKey = false;
   if (aiProvider === "openrouter") hasApiKey = false;
   openrouterKeyInput.placeholder = "sk-or-...";

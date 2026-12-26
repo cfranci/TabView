@@ -271,3 +271,53 @@ test("an unreachable local model gives a readable error", async () => {
 test("no errors were logged by the manager page", () => {
   assert.deepEqual(h.errors, []);
 });
+
+// ── Key storage hardening (#6) ──
+const sessionGet = k => h.page.evaluate(async k => (await chrome.storage.session.get(k))[k], k);
+const openSettingsPanel = () => h.page.evaluate(() => document.getElementById("settingsPanel").classList.remove("hidden"));
+
+test("keys are saved to persistent storage by default and not to session storage", async () => {
+  await openSettingsPanel();
+  await h.page.selectOption("#providerSelect", "anthropic");
+  await h.page.fill("#apiKeyInput", "sk-ant-persist-1");
+  await h.page.click("#saveApiKey");
+  await h.waitToast(/Anthropic key saved/);
+  assert.equal(await h.getStorage("tabview_api_key"), "sk-ant-persist-1");
+  assert.equal(await sessionGet("tabview_api_key"), undefined);
+});
+
+test("'forget keys when the browser closes' moves keys to memory-only storage, and new keys follow", async () => {
+  await openSettingsPanel();
+  await h.page.check("#sessionOnlyKeys");
+  await h.until(async () => (await sessionGet("tabview_api_key")) === "sk-ant-persist-1", "existing key moved to session storage");
+  assert.equal(await h.getStorage("tabview_api_key"), undefined, "no copy left in persistent storage");
+  assert.equal(await h.page.locator("#aiAutoGroup").isDisabled(), false, "the key still works from session storage");
+
+  await h.page.fill("#apiKeyInput", "sk-ant-session-2");
+  await h.page.click("#saveApiKey");
+  await h.waitToast(/Anthropic key saved/);
+  assert.equal(await sessionGet("tabview_api_key"), "sk-ant-session-2");
+  assert.equal(await h.getStorage("tabview_api_key"), undefined);
+
+  await h.page.uncheck("#sessionOnlyKeys");
+  await h.until(async () => (await h.getStorage("tabview_api_key")) === "sk-ant-session-2", "key moved back to persistent storage");
+  assert.equal(await sessionGet("tabview_api_key"), undefined);
+});
+
+test("Clear all keys removes every key from both storage areas", async () => {
+  await openSettingsPanel();
+  await h.page.selectOption("#providerSelect", "openrouter");
+  await h.page.fill("#openrouterKeyInput", "sk-or-test-3");
+  await h.page.click("#saveOpenrouterKey");
+  await h.waitToast(/OpenRouter key saved/);
+  await h.setStorage({ tabview_local_key: "local-secret" });
+  await h.page.evaluate(() => chrome.storage.session.set({ tabview_api_key: "sk-ant-in-session" }));
+
+  await h.page.click("#clearAllKeys");
+  await h.waitToast(/All API keys cleared/);
+  for (const k of ["tabview_api_key", "tabview_openrouter_key", "tabview_local_key"]) {
+    assert.equal(await h.getStorage(k), undefined, `${k} gone from persistent storage`);
+    assert.equal(await sessionGet(k), undefined, `${k} gone from session storage`);
+  }
+  assert.match(await h.page.locator("#keyStorageStatus").textContent(), /removed from this browser/);
+});

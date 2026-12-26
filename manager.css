@@ -1368,3 +1368,5 @@ body.sidebar-open .action-bar { left: calc(50% + 160px); }
   font-size: 16px !important;
 }
 .sidebar-toggle:hover { background: #252525; color: #fff; }
+
+.settings-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ccc; margin-top: 8px; cursor: pointer; }

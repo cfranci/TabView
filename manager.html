@@ -62,7 +62,7 @@
 
       <div id="anthropicSettings">
         <label for="apiKeyInput">Anthropic API Key</label>
-        <p class="settings-hint">Required for AI features. Get one at <span class="settings-link" data-url="https://console.anthropic.com/settings/keys">console.anthropic.com</span>. Stored locally only.</p>
+        <p class="settings-hint">Required for AI features. Get one at <span class="settings-link" data-url="https://console.anthropic.com/settings/keys">console.anthropic.com</span>. Stored on this device only.</p>
         <div class="settings-row">
           <input type="password" id="apiKeyInput" placeholder="sk-ant-...">
           <button id="saveApiKey">Save</button>
@@ -73,7 +73,7 @@
 
       <div id="openrouterSettings" class="hidden">
         <label for="openrouterKeyInput">OpenRouter API Key</label>
-        <p class="settings-hint">Get one at <span class="settings-link" data-url="https://openrouter.ai/keys">openrouter.ai/keys</span>. Stored locally only.</p>
+        <p class="settings-hint">Get one at <span class="settings-link" data-url="https://openrouter.ai/keys">openrouter.ai/keys</span>. Stored on this device only.</p>
         <div class="settings-row">
           <input type="password" id="openrouterKeyInput" placeholder="sk-or-...">
           <button id="saveOpenrouterKey">Save</button>
@@ -117,6 +117,14 @@
         </div>
         <p class="settings-status" id="localStatus"></p>
       </div>
+
+      <h3 style="margin-top:24px">Key storage</h3>
+      <p class="settings-hint">API keys never leave your device except to the provider they belong to, and are readable only by TabView itself (not by web pages). By default they are kept in this browser's extension storage so you stay set up between sessions.</p>
+      <label class="settings-check"><input type="checkbox" id="sessionOnlyKeys"> Forget my keys when the browser closes (memory only)</label>
+      <div class="settings-row" style="margin-top:8px">
+        <button id="clearAllKeys" class="settings-danger">Clear all keys</button>
+      </div>
+      <p class="settings-status" id="keyStorageStatus"></p>
 
       <h3 style="margin-top:24px">AI Prompts</h3>
       <p class="settings-hint">Edit the instructions the model is given for each AI feature — for example, tell Auto-group which projects and groups to sort tabs into. The required output format is appended automatically and can't be removed.</p>
