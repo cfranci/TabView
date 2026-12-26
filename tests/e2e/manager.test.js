@@ -223,10 +223,10 @@ test("auto-refresh interval rejects a value above the stated 0-60 range", async 
   await h.waitToast(/Enter a number 0-60/);
 });
 
-test("the share button is a placeholder that says so", async () => {
+test("no placeholder controls ship: there is no Share button, and Help is still there", async () => {
   await h.page.keyboard.press("Escape");
-  await h.page.click("#shareBtn");
-  await h.waitToast(/Share is coming/);
+  assert.equal(await h.page.locator("#shareBtn").count(), 0);
+  assert.equal(await h.page.locator("#helpBtn").count(), 1);
 });
 
 test("the grid follows tabs opened, retitled, and closed outside TabView", async () => {
