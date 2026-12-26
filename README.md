@@ -107,9 +107,10 @@ npm test           # unit tests, then browser tests
 | `tabGroups` | Create and name tab groups |
 | `storage` | Save settings, sessions, and crash-recovery snapshots locally |
 | `alarms` | Periodic auto-save (crash recovery) |
-| `declarativeNetRequestWithHostAccess` | Send requests to your local model server with the server's own origin; Ollama rejects requests from extension origins otherwise. Only applies to TabView's own requests to that server |
 | host access | `api.anthropic.com` / `openrouter.ai` for AI features, `localhost` / `127.0.0.1` for local models |
 | optional host access | Asked for only when you connect a model server on another machine, and only for that host |
+
+Ollama note: Ollama refuses requests from browser extensions unless started with `OLLAMA_ORIGINS=chrome-extension://*`. TabView shows this hint in Settings and on a 403.
 
 ## License
 

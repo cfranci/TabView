@@ -27,13 +27,6 @@ and (if the user enables AI) their own API key, all locally on the device.
 
 **alarms** — Run the periodic crash recovery snapshot on a timer.
 
-**declarativeNetRequestWithHostAccess** — Only for the optional "local model"
-AI provider. Local servers such as Ollama reject requests whose Origin is a
-chrome-extension:// URL (HTTP 403). One session rule rewrites the Origin header to
-the server's own origin, and only on TabView's own requests (initiator = this
-extension) to the single host the user entered. No other traffic is touched and no
-request or response content is read. The rule exists only while the extension runs.
-
 ## Host permission justifications
 
 **api.anthropic.com / openrouter.ai** — Used only for the optional AI features

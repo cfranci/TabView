@@ -19,8 +19,9 @@ function startServer() {
     const isModelApi = ["/api/tags", "/v1/models", "/v1/chat/completions"].includes(url.pathname);
     if (isModelApi) {
       server.apiRequests.push({ path: url.pathname, origin: req.headers.origin, authorization: req.headers.authorization });
-      // Behave like real servers: Ollama refuses extension origins, some servers want a key.
-      if ((req.headers.origin || "").startsWith("chrome-extension://") || server.forbid) {
+      // Behave like real servers: some refuse requests (set server.forbid; the
+      // extension no longer rewrites its Origin), some want a key.
+      if (server.forbid) {
         res.writeHead(403); return res.end();
       }
       if (server.requireKey && req.headers.authorization !== `Bearer ${server.requireKey}`) {

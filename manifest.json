@@ -9,8 +9,7 @@
     "debugger",
     "tabGroups",
     "storage",
-    "alarms",
-    "declarativeNetRequestWithHostAccess"
+    "alarms"
   ],
   "host_permissions": [
     "https://api.anthropic.com/*",

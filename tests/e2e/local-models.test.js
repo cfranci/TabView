@@ -69,15 +69,8 @@ test("the settings survive a reload: address shown, model kept, AI still on", as
   assert.equal(await aiEnabled(), true);
 });
 
-test("requests reach the server with its own origin, not the extension's (Ollama rejects those)", async () => {
-  await connect(h.base);
-  const r = await h.send(SUMMARY);
-  assert.equal(r.success, true);
-  assert.ok(h.server.apiRequests.length >= 2);
-  for (const req of h.server.apiRequests) {
-    assert.ok(!(req.origin || "").startsWith("chrome-extension://"), `${req.path} sent origin ${req.origin}`);
-  }
-  assert.equal(h.server.apiRequests.find(r => r.path === "/v1/chat/completions").origin, h.base);
+test("the Ollama setup hint (OLLAMA_ORIGINS) is shown in the local-model settings", async () => {
+  assert.match(await h.page.locator("#ollamaOriginsHint").textContent(), /OLLAMA_ORIGINS=chrome-extension:\/\/\*/);
 });
 
 test("an OpenAI-style server (LM Studio, llama.cpp) lists models and answers", async () => {

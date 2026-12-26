@@ -143,25 +143,6 @@ async function getLocalServer(hostOverride) {
   };
 }
 
-// Local servers (Ollama especially) reject requests whose Origin is a
-// chrome-extension:// URL with a 403. Present the server's own origin instead,
-// so it works without the user reconfiguring the server.
-const LOCAL_ORIGIN_RULE_ID = 1;
-async function allowLocalOrigin(host) {
-  try {
-    const origin = new URL(host).origin;
-    await chrome.declarativeNetRequest.updateSessionRules({
-      removeRuleIds: [LOCAL_ORIGIN_RULE_ID],
-      addRules: [{
-        id: LOCAL_ORIGIN_RULE_ID,
-        priority: 1,
-        action: { type: "modifyHeaders", requestHeaders: [{ header: "origin", operation: "set", value: origin }] },
-        condition: { urlFilter: `|${origin}/`, initiatorDomains: [chrome.runtime.id], resourceTypes: ["xmlhttprequest"] },
-      }],
-    });
-  } catch (_) {} // the request still goes out; the server may or may not accept it
-}
-
 function localAuthHeaders(key) {
   return key ? { Authorization: `Bearer ${key}` } : {};
 }
@@ -176,7 +157,6 @@ function localHttpError(status, host) {
 // then the OpenAI-style one every other local server uses.
 async function fetchOllamaModels(hostOverride) {
   const { host, key } = await getLocalServer(hostOverride);
-  await allowLocalOrigin(host);
   const headers = localAuthHeaders(key);
   let lastStatus = null;
   let reached = false;
@@ -558,7 +538,6 @@ async function callClaude({ system, user, maxTokens = 2000 }) {
     let res;
     if (cfg.provider === "local") {
       // OpenAI-compatible endpoint: Ollama, LM Studio, llama.cpp and the rest all serve it.
-      await allowLocalOrigin(cfg.host);
       res = await fetch(`${cfg.host}/v1/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...localAuthHeaders(cfg.localKey) },
