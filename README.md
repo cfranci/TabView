@@ -56,15 +56,7 @@ TabView isn't on the Chrome Web Store -- install it manually in about 30 seconds
 
 ## Updating
 
-Chrome doesn't auto-update extensions loaded in Developer Mode, so TabView checks GitHub itself: when a newer version is on the production branch, the toolbar icon shows an **↑** badge and a blue banner appears at the top of the TabView page.
-
-To apply an update:
-
-- **macOS:** double-click **`update.command`** in the TabView folder (pulls the latest and rebuilds the trackpad helper).
-- **Windows:** double-click **`update.bat`**.
-- **Or manually:** run `git pull` in the folder.
-
-Then click **Reload now** in TabView's banner (or hit Reload on the TabView card in `chrome://extensions`).
+Chrome Web Store installs update automatically. If you loaded the extension unpacked from this repo, run `git pull` in the folder (or double-click `update.command` on macOS / `update.bat` on Windows) and press Reload on the TabView card in `chrome://extensions`. The extension makes no network request to check for updates.
 
 ## Trackpad swipe (macOS, optional)
 
@@ -114,11 +106,9 @@ npm test           # unit tests, then browser tests
 | `debugger` | Capture tab screenshots without switching tabs (Chrome DevTools Protocol) |
 | `tabGroups` | Create and name tab groups |
 | `storage` | Save settings, sessions, and crash-recovery snapshots locally |
-| `alarms` | Periodic auto-save and update checks |
-| `contextMenus` | Right-click toggle for the trackpad swipe helper |
-| `nativeMessaging` | Talk to the macOS trackpad swipe helper |
+| `alarms` | Periodic auto-save (crash recovery) |
 | `declarativeNetRequestWithHostAccess` | Send requests to your local model server with the server's own origin; Ollama rejects requests from extension origins otherwise. Only applies to TabView's own requests to that server |
-| host access | `api.anthropic.com` / `openrouter.ai` for AI features, `raw.githubusercontent.com` for update checks, `localhost` / `127.0.0.1` for local models |
+| host access | `api.anthropic.com` / `openrouter.ai` for AI features, `localhost` / `127.0.0.1` for local models |
 | optional host access | Asked for only when you connect a model server on another machine, and only for that host |
 
 ## License
