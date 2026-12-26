@@ -113,4 +113,4 @@ npm test           # unit tests, then browser tests
 
 ## License
 
-MIT
+[MIT](LICENSE). Copyright (c) 2026 Chase Francis.

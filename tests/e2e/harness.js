@@ -7,7 +7,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const EXT_DIR = path.resolve(__dirname, "..", "..");
+// TABVIEW_EXT_DIR lets the suite run against an unzipped release build.
+const EXT_DIR = process.env.TABVIEW_EXT_DIR ? path.resolve(process.env.TABVIEW_EXT_DIR) : path.resolve(__dirname, "..", "..");
 
 // Fixture site: any path returns a small page titled from ?t=. It also plays
 // the part of a local Ollama server so the AI features run without a real model.

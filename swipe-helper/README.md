@@ -18,7 +18,7 @@ First launch prompts for Accessibility permission (needed to send the keystrokes
 
 ## On/off from the extension
 
-Right-click the TabView extension icon in Chrome's toolbar and toggle **"Tab Swipe (3-finger)"**. The checkbox state is written to a flag file (`~/Library/Application Support/TabSwipe/enabled`) by a native-messaging host; TabSwipe.app reads it at the start of each gesture. Missing flag = on.
+TabSwipe.app runs on its own. The extension no longer has a right-click toggle (the Chrome Web Store build drops the `nativeMessaging` and `contextMenus` permissions). To turn it off, quit TabSwipe.app, or write `0` to `~/Library/Application Support/TabSwipe/enabled` (missing flag = on).
 
 `install-host.sh` registers the host for Chrome/Brave/Edge and allows TabView's extension ID (`cjdgpanfcfbjfnnliicjfmmncflfcgfb`, derived from the load path `/Users/cf/Projects/TabView`). If you load the extension from a different path, pass the real ID: `./install-host.sh <extension-id>`. After (re)installing the host, reload the extension in `chrome://extensions` so it picks up the new permissions.
 
