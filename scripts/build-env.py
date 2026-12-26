@@ -7,7 +7,7 @@ frame; an unframed icon means production. The committed icon128.png stays unfram
   scripts/build-env.py dev|test [--out DIR]   -> build/TabView-DEV (or -TEST), load unpacked
   scripts/build-env.py --inspect icon.png     -> JSON: size and the colors on the outer pixel ring
 
-Needs Pillow (maintainer tool only; not part of the store package).
+Needs Pillow (`pip install -r scripts/requirements.txt`; maintainer tool only, not in the store package).
 """
 import json, shutil, sys
 from pathlib import Path

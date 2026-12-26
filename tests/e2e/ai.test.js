@@ -1,3 +1,4 @@
+// REQ-015#ed9c (no key: AI disabled; AI features against a fake model)
 // AI settings and the four AI features, run against a fake local model server
 // (the harness answers Ollama's API) so no key, network, or real model is needed.
 const { test, before, after } = require("node:test");

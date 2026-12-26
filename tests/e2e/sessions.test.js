@@ -1,3 +1,4 @@
+// REQ-016#6a94 (sessions save, restore, delete, crash recovery)
 // Saved sessions, crash-recovery auto-saves, and the background message API.
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
