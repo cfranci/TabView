@@ -6,7 +6,9 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"unit/*.test.js\"",
     "test:e2e": "node --test --test-concurrency=2 \"e2e/*.test.js\"",
-    "pretest:e2e": "playwright install chromium"
+    "pretest:e2e": "playwright install chromium",
+    "batches:unit": "node run-batches.js unit",
+    "batches:e2e": "node run-batches.js e2e"
   },
   "devDependencies": {
     "playwright": "1.60.0"

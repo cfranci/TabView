@@ -91,6 +91,7 @@ Click **Merge Windows** in the header to pull every tab from all other Chrome wi
 cd tests
 npm install        # once; installs Playwright
 npm test           # unit tests, then browser tests
+npm run batches:unit   # or batches:e2e: run in batches of 5 and name the failing tests
 ```
 
 - `tests/unit` covers the organizer logic in `organize.js` (ordering, account and project detection, close suggestions).
