@@ -1202,7 +1202,6 @@ body.shift-held .tab-card:hover {
   color: #fff;
   transform: translateY(-2px);
 }
-.floating-btn-left { left: 24px; }
 .floating-btn-right { right: 24px; }
 .floating-icon {
   font-size: 18px;
@@ -1287,7 +1286,6 @@ body.shift-held .tab-card:hover {
 }
 .sidebar.hidden { display: none; }
 body.sidebar-open { padding-left: 320px; }
-body.sidebar-open .floating-btn-left { left: 344px; }
 body.sidebar-open .action-bar { left: calc(50% + 160px); }
 .sidebar-header {
   display: flex;

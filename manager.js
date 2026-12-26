@@ -1977,11 +1977,6 @@ document.getElementById("helpModalClose").addEventListener("click", closeHelp);
 document.getElementById("helpModalDone").addEventListener("click", closeHelp);
 helpModal.addEventListener("click", (e) => { if (e.target === helpModal) closeHelp(); });
 
-// Share button (placeholder until live)
-document.getElementById("shareBtn").addEventListener("click", () => {
-  toast("Share is coming once TabView goes live");
-});
-
 // ── Drag & Drop (tabs and groups) ──
 let dragSrcType = null;       // "tab" | "group"
 let dragSrcId = null;          // tab id
@@ -2460,6 +2455,12 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 chrome.tabs.onCreated.addListener(() => loadAllWindows());
 chrome.tabs.onMoved.addListener(() => { if (!bulkMoving) loadAllWindows(); });
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  // A card first drawn with an empty URL (e.g. a new blank tab) must pick up its
+  // real URL, or features that read it (Cleanup's empty-tab check) see it as unknown.
+  if (changeInfo.url) {
+    const card = document.querySelector(`.tab-card[data-tab-id="${tabId}"]`);
+    if (card && !card.dataset.url) { loadAllWindows(); return; }
+  }
   if (changeInfo.groupId !== undefined || changeInfo.title || changeInfo.discarded !== undefined) {
     loadAllWindows();
   }
