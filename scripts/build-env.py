@@ -14,7 +14,22 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = ["manifest.json", "background.js", "manager.html", "manager.css", "manager-dnd.js", "manager.js", "manager-settings.js", "manager-actions.js", "manager-sessions.js", "manager-ai.js", "manager-organize.js", "manager-init.js", "organize.js", "icon128.png"]
+FILES = [
+    "manifest.json",
+    "manager.html",
+    "manager.css",
+    "icon128.png",
+    "src/background.js",
+    "src/organize.js",
+    "src/manager.js",
+    "src/manager-dnd.js",
+    "src/manager-settings.js",
+    "src/manager-actions.js",
+    "src/manager-sessions.js",
+    "src/manager-ai.js",
+    "src/manager-organize.js",
+    "src/manager-init.js",
+]
 ENVS = {"dev": ("DEV", (255, 138, 0, 255)), "test": ("TEST", (30, 136, 229, 255))}  # orange, blue
 BORDER, BAND = 10, 28  # border width and bottom label band height, in px of the 128px icon
 
@@ -48,6 +63,7 @@ def build(env, out):
         shutil.rmtree(out)
     out.mkdir(parents=True)
     for f in FILES:
+        (out / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / f, out / f)
     m = json.loads((out / "manifest.json").read_text())
     m["name"] = f"TabView ({label})"

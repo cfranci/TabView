@@ -3,7 +3,7 @@
 # Usage: scripts/build-store-zip.sh   ->  build/TabView-<version>-store.zip
 set -euo pipefail
 cd "$(dirname "$0")/.."
-FILES=(manifest.json background.js manager.html manager.css manager-dnd.js manager.js manager-settings.js manager-actions.js manager-sessions.js manager-ai.js manager-organize.js manager-init.js organize.js icon128.png)
+FILES=(manifest.json manager.html manager.css icon128.png src/background.js src/organize.js src/manager.js src/manager-dnd.js src/manager-settings.js src/manager-actions.js src/manager-sessions.js src/manager-ai.js src/manager-organize.js src/manager-init.js)
 VERSION=$(python3 -c 'import json;print(json.load(open("manifest.json"))["version"])')
 if [ -n "$(git status --porcelain -- "${FILES[@]}")" ]; then
   echo "Uncommitted changes in extension files; commit first so the zip matches git." >&2; exit 1
@@ -12,7 +12,7 @@ OUT="build/TabView-${VERSION}-store.zip"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p build
-for f in "${FILES[@]}"; do git show "HEAD:$f" > "$STAGE/$f"; done
+for f in "${FILES[@]}"; do mkdir -p "$STAGE/$(dirname "$f")"; git show "HEAD:$f" > "$STAGE/$f"; done
 rm -f "$OUT"
 (cd "$STAGE" && zip -q -X -9 "$OLDPWD/$OUT" "${FILES[@]}")
 # Sanity checks: no dev/native files, manifest only lists what the policy allows.

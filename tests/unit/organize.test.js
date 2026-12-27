@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const O = require("../../organize.js");
+const O = require("../../src/organize.js");
 
 const NOW = Date.UTC(2026, 10, 14);
 const DAY = 864e5;

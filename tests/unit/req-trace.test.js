@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const O = require("../../organize.js");
+const O = require("../../src/organize.js");
 
 const ROOT = path.resolve(__dirname, "../..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -116,7 +116,7 @@ test("REQ-021#ce5f building DEV or TEST leaves the committed manifest and icon u
 test("REQ-022#7531 every script manager.html loads is in the store zip list and the DEV/TEST builder", () => {
   const html = read("manager.html");
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-  assert.ok(scripts.includes("manager.js") && scripts.length >= 2);
+  assert.ok(scripts.includes("src/manager.js") && scripts.length >= 2);
   const zip = read("scripts/build-store-zip.sh").match(/^FILES=\(([^)]*)\)/m)[1].trim().split(/\s+/);
   const env = [...read("scripts/build-env.py").match(/^FILES = \[([^\]]*)\]/m)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
   for (const f of scripts) {
