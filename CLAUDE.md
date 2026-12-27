@@ -1,6 +1,6 @@
 # TabView
 
-Chrome MV3 extension: visual tab grid, organizer, AI features. No build step, no backend. Source files: `manager.js` (UI), `manager-dnd.js` (drag and drop), `organize.js`, `background.js`.
+Chrome MV3 extension: visual tab grid, organizer, AI features. No build step, no backend. Source files: `manager.js` (core UI), `manager-dnd.js`, `manager-settings.js`, `manager-ai.js`, `manager-organize.js`, `manager-init.js` (loads last), `organize.js`, `background.js`. Add any new script to `manager.html`, `scripts/build-store-zip.sh`, and `scripts/build-env.py` (REQ-022 checks this).
 
 ## cf-flow
 

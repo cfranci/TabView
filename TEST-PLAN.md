@@ -14,6 +14,7 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - REQ-019#a475 | happy | unit | `tests/unit/req-trace.test.js::DEV and TEST builds get a marked name and a solid colored frame...` (builds via `scripts/build-env.py`)
 - REQ-020#8710 | edge | unit | `tests/unit/req-trace.test.js::the DEV and TEST frame colors differ...` (fail-before: set TEST color equal to DEV, test fails)
 - REQ-021#ce5f | edge | unit | `tests/unit/req-trace.test.js::building DEV or TEST leaves the committed manifest and icon untouched`
+- REQ-022#7531 | edge | unit | `tests/unit/req-trace.test.js::every script manager.html loads is in the store zip list...` (fail-before: drop manager-init.js from the zip list, test fails)
 
 ## Covered by existing tests, token not yet added (Round 2: add tokens when each test is next touched, to avoid marker-only diffs)
 
@@ -23,7 +24,14 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - REQ-017#d079 | e2e | `tests/e2e/tab-actions.test.js`, `tests/e2e/manager.test.js`
 - REQ-018#080f | e2e | `tests/e2e/local-models.test.js`
 
-## Round 2 results
+## Round 3 results
+
+- Unit: 31 tests in 7 batches of 5: all pass.
+- E2E: 123 tests in 27 batches of 5, each run alone: all pass; the manager page logged no errors.
+- `manager.js` split by section into `manager-settings.js`, `manager-ai.js`, `manager-organize.js`, `manager-init.js` (startup, loads last) next to `manager-dnd.js`; `manager.js` went from 2257 to 1238 lines. REQ-022 guards the file lists.
+- Build: `scripts/build-store-zip.sh` packaged all scripts.
+
+## Round 2 results (historical)
 
 - Unit: 30 tests (27 + 3 new frame tests) in 6 batches of 5: all pass.
 - E2E: 123 tests in 27 batches of 5, each batch run alone (no prior-test replay): all pass. Whole-suite run also passes.

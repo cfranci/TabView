@@ -95,6 +95,7 @@ One line each (the check hashes the line). Never reuse or renumber an ID; mark `
 - REQ-019 [active] Given a DEV or TEST build is made with `scripts/build-env.py`, When its manifest and icon are inspected, Then the name carries a DEV or TEST marker and the 128px icon has a solid colored border on all four edges with a DEV or TEST label.
 - REQ-020 [active] Given the DEV frame, the TEST frame, and the production icon, When their outer edge pixels are compared, Then the DEV and TEST colors differ from each other and from every production edge pixel.
 - REQ-021 [active] Given a DEV or TEST build is made, When it finishes, Then the committed manifest.json and icon128.png are unchanged and the output is a separate folder under build/.
+- REQ-022 [active] Given the scripts that manager.html loads, When compared with the store zip file list, Then every local script is packaged and the DEV/TEST builder copies the same files.
 
 ## Open questions
 
