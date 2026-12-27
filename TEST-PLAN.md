@@ -28,7 +28,8 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 
 - Unit: 31 tests in 7 batches of 5: all pass.
 - E2E: 123 tests in 27 batches of 5, each run alone: all pass; the manager page logged no errors.
-- `manager.js` split by section into `manager-settings.js`, `manager-ai.js`, `manager-organize.js`, `manager-init.js` (startup, loads last) next to `manager-dnd.js`; `manager.js` went from 2257 to 1238 lines. REQ-022 guards the file lists.
+- `manager.js` split by section into `manager-settings.js`, `manager-ai.js`, `manager-organize.js`, `manager-actions.js`, `manager-sessions.js`, `manager-init.js` (startup, loads last) next to `manager-dnd.js`; `manager.js` went from 2257 to 848 lines. REQ-022 guards the file lists.
+- Batch-of-5 failure on the second split: ai batch 1 failed (5 tests, cards never rendered). Drill-down showed the page threw `mergeAllWindows is not defined`: the Button listeners block in `manager.js` ran before the new file defined the function. Root cause fixed by moving that block into `manager-actions.js`; rerun passed. Rule: top-level code that wires a listener to a function must live in the same file or a later one.
 - Build: `scripts/build-store-zip.sh` packaged all scripts.
 
 ## Round 2 results (historical)
