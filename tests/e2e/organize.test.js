@@ -1,3 +1,4 @@
+// REQ-001#13d7 REQ-002#2c4c (sort modes applied to the real tab strip)
 // The no-AI organizer, order rules, undo, Cleanup, and the URL sidebar,
 // checked against Chrome's real tab strip.
 const { test, before, after, beforeEach } = require("node:test");

@@ -38,7 +38,7 @@ test("the address starts at the Ollama default and presets fill in common server
   assert.equal(await h.getStorage("tabview_local_host"), undefined, "a preset alone saves nothing");
 });
 
-test("Connect tidies the address, saves it, lists the models, and turns AI on", async () => {
+test("REQ-018#080f Connect tidies the address, saves it, lists the models, and turns AI on", async () => {
   assert.equal(await aiEnabled(), false);
   const port = new URL(h.base).port;
   await connect(`  127.0.0.1:${port}/v1/  `);
@@ -202,7 +202,7 @@ test("the manifest can ask for other hosts on demand without requiring them up f
   assert.ok(!m.host_permissions.some(p => p.includes("*://*") || p === "<all_urls>" || p.startsWith("http://*")));
 });
 
-test("the whole flow in the UI: connect, then Auto-Group runs on the linked model", async () => {
+test("REQ-018#080f the whole flow in the UI: connect, then Auto-Group runs on the linked model", async () => {
   await h.page.evaluate(async () => {
     const me = await chrome.tabs.getCurrent();
     const others = (await chrome.tabs.query({})).filter(t => t.id !== me.id).map(t => t.id);

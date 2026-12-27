@@ -12,7 +12,7 @@ const tab = (url, title = "", extra = {}) => {
 const order = (tabs, mode, rulesText = "") =>
   O.sortTabs(tabs, mode, O.parseRules(rulesText), O.detectAccounts(tabs), O.detectProjects(tabs)).map(t => t.title);
 
-test("parseRules reads names, patterns, comments, and bare patterns", () => {
+test("REQ-003#62c6 parseRules reads names, patterns, comments, and bare patterns", () => {
   assert.deepEqual(O.parseRules("Gmail: mail.google.com\n\n# note\nWork: Ready-App, readyapp ,\nlocalhost:3000\nhttps://x.com/a"), [
     { name: "Gmail", patterns: ["mail.google.com"] },
     { name: "Work", patterns: ["ready-app", "readyapp"] },
@@ -53,7 +53,7 @@ test("typeName buckets known sites, including subdomains, and falls back to Othe
   assert.equal(O.typeName("chrome://newtab/"), "Other");
 });
 
-test("detectAccounts reads the email from a Gmail title and maps /u/N to it", () => {
+test("REQ-004#f91d detectAccounts reads the email from a Gmail title and maps /u/N to it", () => {
   const tabs = [
     tab("https://mail.google.com/mail/u/1/#inbox", "Inbox (3) - work@ready-app.com - Ready App Mail"),
     tab("https://docs.google.com/document/u/1/d/abc/edit", "Spec - Google Docs"),
@@ -87,7 +87,7 @@ test("detectAccounts: authuser email, unknown index, non-Google email in title",
   assert.equal(a.has(tabs[3].id), false, "plain Google search has no account signal");
 });
 
-test("detectProjects finds repos, dev servers, hosting projects, and related tabs", () => {
+test("REQ-005#ce57 detectProjects finds repos, dev servers, hosting projects, and related tabs", () => {
   const tabs = [
     tab("https://github.com/cfranci/TabView/pulls", "Pull requests"),
     tab("https://tabview.vercel.app/", "Landing"),
@@ -114,7 +114,7 @@ test("detectProjects does not spread very short project names", () => {
   assert.equal(O.detectProjects(tabs).has(tabs[1].id), false);
 });
 
-test("smart mode: rules first, then type, then site, then account", () => {
+test("REQ-001#13d7 smart mode: rules first, then type, then site, then account", () => {
   const tabs = [
     tab("https://www.youtube.com/watch?v=1", "yt"),
     tab("https://github.com/a/bbbbb", "gh"),
@@ -131,7 +131,7 @@ test("smart mode: rules first, then type, then site, then account", () => {
   ]);
 });
 
-test("account mode keeps each account's tabs together, unknown accounts last", () => {
+test("REQ-002#2c4c account mode keeps each account's tabs together, unknown accounts last", () => {
   const tabs = [
     tab("https://example.com/", "no-account"),
     tab("https://docs.google.com/document/u/1/d/a", "doc-work"),
@@ -144,7 +144,7 @@ test("account mode keeps each account's tabs together, unknown accounts last", (
   ]);
 });
 
-test("project mode keeps each project's tabs together, unknown projects last", () => {
+test("REQ-002#2c4c project mode keeps each project's tabs together, unknown projects last", () => {
   const tabs = [
     tab("https://example.com/", "none"),
     tab("https://zebra-site.vercel.app/", "zebra-live"),
@@ -175,7 +175,7 @@ test("normalizeUrl ignores the fragment and a trailing slash, keeps the query", 
   assert.equal(O.normalizeUrl("nonsense"), "nonsense");
 });
 
-test("suggestCloses flags duplicates and keeps the most recently used copy", () => {
+test("REQ-006#8733 suggestCloses flags duplicates and keeps the most recently used copy", () => {
   const tabs = [
     tab("https://example.com/a", "old copy", { lastAccessed: NOW - 2 * DAY }),
     tab("https://example.com/a#section", "fresh copy", { lastAccessed: NOW - 60e3 }),
@@ -213,7 +213,7 @@ test("suggestCloses flags empty tabs, old searches, and stale tabs with a reason
   assert.equal(s[tabs[6].id], undefined, "unknown age is never called stale");
 });
 
-test("suggestCloses never suggests pinned, active, or audible tabs", () => {
+test("REQ-007#e1a8 suggestCloses never suggests pinned, active, or audible tabs", () => {
   const old = { lastAccessed: NOW - 90 * DAY };
   const tabs = [
     tab("https://a.example.com/", "pinned", { ...old, pinned: true }),

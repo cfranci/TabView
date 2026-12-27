@@ -18,11 +18,11 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 
 ## Covered by existing tests, token not yet added (Round 2: add tokens when each test is next touched, to avoid marker-only diffs)
 
-- REQ-001#13d7, REQ-002#2c4c, REQ-003#62c6, REQ-004#f91d, REQ-005#ce57, REQ-006#8733, REQ-007#e1a8 | unit | `tests/unit/organize.test.js` (smart/account/project mode, parseRules, detectAccounts, detectProjects, suggestCloses, never-suggest rules)
+- REQ-001#13d7, REQ-002#2c4c, REQ-003#62c6, REQ-004#f91d, REQ-005#ce57, REQ-006#8733, REQ-007#e1a8 | unit | TOKENED in Round 4 in test names in `tests/unit/organize.test.js` (smart/account/project mode, parseRules, detectAccounts, detectProjects, suggestCloses, never-suggest rules)
 - REQ-015#ed9c | e2e | `tests/e2e/ai.test.js` ("with no key, AI buttons are disabled...")
 - REQ-016#6a94 | e2e | `tests/e2e/sessions.test.js`
-- REQ-017#d079 | e2e | `tests/e2e/tab-actions.test.js`, `tests/e2e/manager.test.js`
-- REQ-018#080f | e2e | `tests/e2e/local-models.test.js`
+- REQ-017#d079 | e2e | TOKENED in Round 4 (group, discard, close, merge test names) | `tests/e2e/tab-actions.test.js`, `tests/e2e/manager.test.js`
+- REQ-018#080f | e2e | TOKENED in Round 4 (connect tests) | `tests/e2e/local-models.test.js`
 
 ## Round 3 results
 
@@ -51,3 +51,9 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - [ ] Stale or removed requirements: none removed in this round
 - [ ] Bug: none
 - [ ] Manual: confirm in Chrome that a DEV/TEST build (when one exists) shows a framed icon; none exists today
+
+## Round 4
+
+- Tokens added to test names: REQ-001..007 (unit `organize.test.js`), REQ-017 (`tab-actions.test.js`), REQ-018 (`local-models.test.js`); `tests/e2e/organize.test.js` header carries REQ-001/002. Existing tests only; no new tests were needed.
+- `screenshot.png` regenerated with dummy tab titles via `node tests/e2e/screenshot-dummy.js ../screenshot.png` (run from `tests/`). Not uploaded anywhere.
+- Still untraced e2e files: `manager.test.js` (no matching REQ yet), `harness.js`, `run-batches.js`, `package.json`.

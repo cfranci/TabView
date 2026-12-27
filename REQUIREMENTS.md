@@ -104,6 +104,6 @@ Each unanswered item is a `Needs CF` YouTrack task. Do not guess.
 - [ ] Should the repo be renamed with a `-mvp` suffix, or is TabView treated as production (dev → testing → main)? → Needs CF
 - [ ] Which release source for the store: branch v3.2 or main v3.1 (existing TABV-4)? → TABV-4
 - [ ] Create `dev` branch from `main`, and push this work branch? → Needs CF
-- [ ] Move `screenshot.png` (1.2 MB, README image) out of git or compress it? → Needs CF
+- [x] `screenshot.png` compressed (Round 2) and replaced with dummy tab titles (Round 4, `tests/e2e/screenshot-dummy.js`). Confirm it is fine for the public listing → Needs CF
 - [ ] Is the macOS swipe helper in scope for the product, or a separate project? → Needs CF
 - [ ] Confirm the DEV/TEST frame style (orange DEV, blue TEST, 10px border plus labeled band, `scripts/build-env.py`) or give a different style → Needs CF
