@@ -14,8 +14,9 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - REQ-019#a475 | happy | unit | `tests/unit/req-trace.test.js::DEV and TEST builds get a marked name and a solid colored frame...` (builds via `scripts/build-env.py`)
 - REQ-020#8710 | edge | unit | `tests/unit/req-trace.test.js::the DEV and TEST frame colors differ...` (fail-before: set TEST color equal to DEV, test fails)
 - REQ-021#ce5f | edge | unit | `tests/unit/req-trace.test.js::building DEV or TEST leaves the committed manifest and icon untouched`
-- REQ-022#7531 | edge | unit | `tests/unit/req-trace.test.js::every script manager.html loads is in the store zip list...` (fail-before: drop manager-init.js from the zip list, test fails)
+- REQ-022#7531 | edge | unit | `tests/unit/req-trace.test.js::every script manager.html loads is in the store zip list...` (fail-before: drop manager-init.js, or a background-*.js file the service worker imports, from the zip list; test fails)
 - REQ-023#51d8 | happy | e2e | `tests/e2e/manager.test.js` (render, manager tab hidden, search by title/URL, HTML escaped)
+- REQ-023#1b5d | edge | e2e | `tests/e2e/manager.test.js::the idle badge sits on the preview and never overlaps the RAM badge` (fail-before: idle badge `bottom: 8px` overlapped the info bar)
 - REQ-024#9bf6 | happy | e2e | `tests/e2e/manager.test.js` (Refresh All Captures; chrome:// tab reported skipped)
 
 ## Covered by existing tests, token not yet added (Round 2: add tokens when each test is next touched, to avoid marker-only diffs)
@@ -59,7 +60,7 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 
 - Tokens added to test names: REQ-001..007 (unit `organize.test.js`), REQ-017 (`tab-actions.test.js`), REQ-018 (`local-models.test.js`); `tests/e2e/organize.test.js` header carries REQ-001/002. Existing tests only; no new tests were needed.
 - `screenshot.png` regenerated with dummy tab titles via `node tests/e2e/screenshot-dummy.js ../screenshot.png` (run from `tests/`). Not uploaded anywhere.
-- Still untraced e2e files: `manager.test.js` (no matching REQ yet), `harness.js`, `run-batches.js`, `package.json`.
+- Superseded in Round 5: `manager.test.js` is now tokened (REQ-023/024). `harness.js`, `run-batches.js` and `package.json` are test support, not behavior under test, so they carry no REQ token.
 
 ## Round 5
 
@@ -69,3 +70,13 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - New requirements REQ-023 (render, search, escape) and REQ-024 (capture, skipped not failed) tokened in `tests/e2e/manager.test.js`. All 24 REQs now have a token.
 - `src/manager.js` split: 849 to 461 lines; rendering, cards and selection moved unchanged into `src/manager-render.js` (389 lines), added to `manager.html`, the store zip list and the DEV/TEST builder (REQ-022 guards this).
 - `screenshot.png` retaken (`tests/e2e/screenshot-dummy.js`): toast gone, titles centered and not clipped, all 12 cards visible, 45 KB. The fixture server takes optional `fs`, `m`, `c` query params for heading size only.
+
+## Round 6
+
+- `src/background.js` (755 lines) split with no logic change into the entry/message router (`background.js`, 91 lines) and `background-providers.js` (model lists, API keys, local servers), `background-sessions.js` (auto-save and saved sessions), `background-capture.js` (screenshots and RAM), `background-ai.js` (AI features). The service worker loads them with `importScripts` (shared global scope, same order as before). Line multiset of the old file equals the new files except 4 added lines (header comment, importScripts).
+- REQ-022 test now also reads the `importScripts` list from `background.js` and requires each file in the zip list, the DEV/TEST builder and on disk. `build-store-zip.sh`, `build-env.py` and `CLAUDE.md` updated.
+- Card layout bug: the idle badge ("now") was positioned against the card and sat on the info bar over the RAM badge ("1 MB"); it now sits on the preview. New e2e test REQ-023#1b5d checks the boxes do not intersect.
+- `waitToast`: a toast already matched by an earlier wait is spent, so a same-text toast from the previous action within 2.2s cannot satisfy a later wait. No assertion changed.
+- Open product questions and branch/merge decisions are unchanged and left for CF.
+- Hang found and fixed during Round 6: the first `waitToast` tightening (spent toasts) made `Cmd/Ctrl+R re-captures...` wait forever, because the in-page observer did not log a same-text toast re-shown while the old one was still visible (`toast()` rewrites the text but the words match). The observer now logs any text rewrite of the toast element. No assertion changed. `run-batches.js` and `test:e2e` also pass `--test-timeout=300000` so a stuck Chromium fails a test instead of hanging the run (before, node's default was no limit).
+- Round 6 results: unit 7 batches / 31 tests pass; e2e 27 batches / 124 tests pass; full `npm run test:e2e` 124 pass, 0 fail, 0 skipped, 0 todo.

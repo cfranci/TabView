@@ -17,8 +17,10 @@ for (const f of files) {
   const names = [...fs.readFileSync(path.join(dir, f), "utf8").matchAll(/^test\((["'])(.*?)\1\s*,/gm)].map(m => m[2]);
   for (let i = 0; i < names.length; i += 5) jobs.push({ file: path.join(dir, f), names: names.slice(i, i + 5), prior: ordered ? names.slice(0, i) : [] });
 }
+// A hung Chromium must fail a test, not stall the whole run forever (node's default is no limit).
+const TEST_TIMEOUT_MS = process.env.TABVIEW_TEST_TIMEOUT_MS || "300000";
 const run = (file, names) => spawnSync(process.execPath,
-  ["--test", ...names.map(n => `--test-name-pattern=^${esc(n)}$`), file],
+  ["--test", `--test-timeout=${TEST_TIMEOUT_MS}`, ...names.map(n => `--test-name-pattern=^${esc(n)}$`), file],
   { cwd: __dirname, encoding: "utf8" });
 let batch = 0, total = 0;
 for (const job of jobs) {

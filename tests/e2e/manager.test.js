@@ -139,6 +139,21 @@ test("every card shows an idle badge", async () => {
   assert.ok(idle.every(t => /^(now|\d+(m|h|d|w|mo))$/.test(t)), `idle badges: ${idle}`);
 });
 
+test("REQ-023#1b5d the idle badge sits on the preview and never overlaps the RAM badge", async () => {
+  const boxes = await h.page.evaluate(() => [...document.querySelectorAll(".tab-card")].map(c => {
+    const r = el => el && el.getBoundingClientRect();
+    return { idle: r(c.querySelector(".idle-badge")), ram: r(c.querySelector(".ram-badge")), info: r(c.querySelector(".info")) };
+  }));
+  assert.ok(boxes.length >= 4);
+  for (const b of boxes) {
+    assert.ok(b.idle.bottom <= b.info.top + 0.5, "idle badge is above the info bar");
+    if (b.ram.width) {
+      const overlap = b.idle.left < b.ram.right && b.idle.right > b.ram.left && b.idle.top < b.ram.bottom && b.idle.bottom > b.ram.top;
+      assert.ok(!overlap, "idle badge overlaps the RAM badge");
+    }
+  }
+});
+
 test("S / M / L changes the card size and is remembered", async () => {
   // The inactive letters only show on hover (CSS), so dispatch the click directly.
   const sizeBtn = size => h.page.locator(`.size-btn[data-size="${size}"]`).dispatchEvent("click");

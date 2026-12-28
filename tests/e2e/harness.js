@@ -139,11 +139,14 @@ async function launch() {
     window.__toastLog = [];
     let last = "";
     let shownAt = 0;
-    new MutationObserver(() => {
+    new MutationObserver(recs => {
       const el = document.getElementById("toast");
       if (!el) return;
       const shown = !el.classList.contains("hidden");
-      if (shown && (el.textContent !== last || !window.__toastShownBefore)) { window.__toastLog.push({ text: el.textContent, at: Date.now() }); shownAt = Date.now(); }
+      // toast() rewrites the text on every call, so a text mutation is a (re)shown toast even
+      // when the words are identical to a toast that is still on screen.
+      const rewritten = recs.some(r => r.type !== "attributes" && (r.target === el || el.contains(r.target)));
+      if (shown && (rewritten || el.textContent !== last || !window.__toastShownBefore)) { window.__toastLog.push({ text: el.textContent, at: Date.now() }); shownAt = Date.now(); }
       // A toast hidden well before its ~2.2s life is over was dismissed on purpose
       // (a test clearing the old one); the log then forgets everything before it.
       if (!shown && window.__toastShownBefore && Date.now() - shownAt < 2000) window.__toastLog.push({ dismissed: true, at: Date.now() });
@@ -151,6 +154,7 @@ async function launch() {
       last = shown ? el.textContent : "";
     }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
   });
+  const spentToasts = new Set();
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`pageerror: ${e.message}`));
   // Chromium itself logs a failed fetch of its internal chrome://theme logo into
@@ -234,7 +238,10 @@ async function launch() {
       return h.until(async () => {
         const seen = await page.evaluate(() => window.__toastLog || []);
         const from = Math.max(since, ...seen.filter(t => t.dismissed).map(t => t.at));
-        const hit = seen.find(t => !t.dismissed && t.at >= from && re.test(t.text));
+        // A toast an earlier waitToast already matched is spent, so a same-text toast
+        // from the previous action cannot satisfy this wait; a new toast still must appear.
+        const hit = seen.find(t => !t.dismissed && t.at >= from && re.test(t.text) && !spentToasts.has(`${t.at}|${t.text}`));
+        if (hit) spentToasts.add(`${hit.at}|${hit.text}`);
         return hit ? hit.text : false;
       }, `toast matching ${re}`, timeout);
     },

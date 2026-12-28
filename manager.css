@@ -803,7 +803,7 @@ body.shift-held .tab-card:hover {
 /* Idle-time badge (bottom-right of preview) — how long since the tab was active */
 .idle-badge {
   position: absolute;
-  bottom: 8px;
+  bottom: 52px; /* 44px info bar (see .info min-height) + 8px, so it sits on the preview, not over the RAM badge */
   right: 8px;
   background: rgba(0, 0, 0, 0.62);
   color: #9a9a9a;

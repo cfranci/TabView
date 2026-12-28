@@ -125,4 +125,13 @@ test("REQ-022#7531 every script manager.html loads is in the store zip list and 
     assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} does not exist`);
   }
   assert.deepEqual([...zip].sort(), [...env].sort(), "zip and DEV/TEST builder ship the same files");
+  // The service worker loads its feature files with importScripts; they must ship too.
+  const sw = read("src/background.js").match(/importScripts\(([^)]*)\)/)[1];
+  const swFiles = [...sw.matchAll(/"([^"]+)"/g)].map(m => "src/" + m[1]);
+  assert.ok(swFiles.length >= 4);
+  for (const f of swFiles) {
+    assert.ok(zip.includes(f), `${f} missing from build-store-zip.sh`);
+    assert.ok(env.includes(f), `${f} missing from build-env.py`);
+    assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} does not exist`);
+  }
 });
