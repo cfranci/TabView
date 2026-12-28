@@ -8,6 +8,12 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 // TABVIEW_EXT_DIR lets the suite run against an unzipped release build.
+// Slow machines (e.g. load average far above the core count) need longer waits,
+// never weaker assertions. SCALE multiplies every wait; set TABVIEW_TIMEOUT_SCALE
+// to force a value. Waits are still condition-based and end as soon as true.
+const LOAD_RATIO = os.loadavg()[0] / Math.max(1, os.cpus().length);
+const SCALE = Number(process.env.TABVIEW_TIMEOUT_SCALE) || Math.min(8, Math.max(1, Math.ceil(LOAD_RATIO)));
+
 const EXT_DIR = process.env.TABVIEW_EXT_DIR ? path.resolve(process.env.TABVIEW_EXT_DIR) : path.resolve(__dirname, "..", "..");
 
 // Fixture site: any path returns a small page titled from ?t=. It also plays
@@ -75,8 +81,12 @@ function startServer() {
       return;
     }
     const title = url.searchParams.get("t") || url.pathname;
+    // Optional ?fs= (px) and ?m= (px) only change how big the fixture heading draws.
+    const fontPx = Number(url.searchParams.get("fs")) || 40;
+    const align = url.searchParams.get("c") ? "center" : "left";
+    const margin = Number(url.searchParams.get("m")) || 8;
     res.writeHead(200, { "Content-Type": "text/html" });
-    res.end(`<!doctype html><title>${title}</title><body style="background:#246;color:#fff;font:40px sans-serif"><h1>${title}</h1>`);
+    res.end(`<!doctype html><title>${title}</title><body style="background:#246;color:#fff;font:${fontPx}px sans-serif;margin:${margin}px;text-align:${align}"><h1>${title}</h1>`);
   });
   server.llmCalls = llmCalls;
   server.llmMode = "ok";
@@ -118,14 +128,38 @@ async function launch() {
     fs.rmSync(profile, { recursive: true, force: true });
     throw e;
   }
-  const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 20000 });
+  const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 20000 * SCALE });
   const extId = sw.url().split("/")[2];
   const managerUrl = `chrome-extension://${extId}/manager.html`;
 
   const errors = [];
+  ctx.setDefaultTimeout(30000 * SCALE);
+  await ctx.addInitScript(() => {
+    if (!location.pathname.endsWith("/manager.html")) return;
+    window.__toastLog = [];
+    let last = "";
+    let shownAt = 0;
+    new MutationObserver(() => {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      const shown = !el.classList.contains("hidden");
+      if (shown && (el.textContent !== last || !window.__toastShownBefore)) { window.__toastLog.push({ text: el.textContent, at: Date.now() }); shownAt = Date.now(); }
+      // A toast hidden well before its ~2.2s life is over was dismissed on purpose
+      // (a test clearing the old one); the log then forgets everything before it.
+      if (!shown && window.__toastShownBefore && Date.now() - shownAt < 2000) window.__toastLog.push({ dismissed: true, at: Date.now() });
+      window.__toastShownBefore = shown;
+      last = shown ? el.textContent : "";
+    }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  });
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`pageerror: ${e.message}`));
-  page.on("console", m => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+  // Chromium itself logs a failed fetch of its internal chrome://theme logo into
+  // the page console; that is browser noise, not an extension error.
+  page.on("console", m => {
+    if (m.type() !== "error") return;
+    if (/chrome:\/\/theme\//.test(m.text()) || /chrome:\/\/theme\//.test(m.location().url || "")) return;
+    errors.push(`console: ${m.text()}`);
+  });
   await page.goto(managerUrl);
   // The persistent context starts with one about:blank tab; drop it for a clean slate.
   for (const p of ctx.pages()) if (p !== page) await p.close();
@@ -137,6 +171,7 @@ async function launch() {
 
     // Poll until fn() (run in Node) returns something truthy.
     async until(fn, what = "condition", timeout = 15000) {
+      timeout *= SCALE;
       const start = Date.now();
       let last;
       while (Date.now() - start < timeout) {
@@ -189,11 +224,18 @@ async function launch() {
     async select(slug) { await h.card(slug).locator(".tab-checkbox").click({ force: true }); },
 
     toast: () => page.locator("#toast").textContent(),
+    // The toast is only on screen for ~2s, which a polling loop can miss on a slow
+    // machine. An init script on the page records every toast shown (text + time);
+    // this matches a toast shown within the toast's own lifetime before the call
+    // or any time after, which is the same window the old "visible now" check had.
     async waitToast(re, timeout = 15000) {
+      timeout *= SCALE;
+      const since = Date.now() - 2200;
       return h.until(async () => {
-        const visible = await page.evaluate(() => !document.getElementById("toast").classList.contains("hidden"));
-        const text = await h.toast();
-        return visible && re.test(text) ? text : false;
+        const seen = await page.evaluate(() => window.__toastLog || []);
+        const from = Math.max(since, ...seen.filter(t => t.dismissed).map(t => t.at));
+        const hit = seen.find(t => !t.dismissed && t.at >= from && re.test(t.text));
+        return hit ? hit.text : false;
       }, `toast matching ${re}`, timeout);
     },
 
@@ -252,4 +294,4 @@ async function launch() {
   return h;
 }
 
-module.exports = { launch, EXT_DIR };
+module.exports = { launch, EXT_DIR, SCALE };

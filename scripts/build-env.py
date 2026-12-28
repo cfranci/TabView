@@ -22,6 +22,7 @@ FILES = [
     "src/background.js",
     "src/organize.js",
     "src/manager.js",
+    "src/manager-render.js",
     "src/manager-dnd.js",
     "src/manager-settings.js",
     "src/manager-actions.js",

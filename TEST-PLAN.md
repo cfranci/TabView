@@ -15,6 +15,8 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - REQ-020#8710 | edge | unit | `tests/unit/req-trace.test.js::the DEV and TEST frame colors differ...` (fail-before: set TEST color equal to DEV, test fails)
 - REQ-021#ce5f | edge | unit | `tests/unit/req-trace.test.js::building DEV or TEST leaves the committed manifest and icon untouched`
 - REQ-022#7531 | edge | unit | `tests/unit/req-trace.test.js::every script manager.html loads is in the store zip list...` (fail-before: drop manager-init.js from the zip list, test fails)
+- REQ-023#51d8 | happy | e2e | `tests/e2e/manager.test.js` (render, manager tab hidden, search by title/URL, HTML escaped)
+- REQ-024#9bf6 | happy | e2e | `tests/e2e/manager.test.js` (Refresh All Captures; chrome:// tab reported skipped)
 
 ## Covered by existing tests, token not yet added (Round 2: add tokens when each test is next touched, to avoid marker-only diffs)
 
@@ -52,8 +54,18 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - [ ] Bug: none
 - [ ] Manual: confirm in Chrome that a DEV/TEST build (when one exists) shows a framed icon; none exists today
 
+
 ## Round 4
 
 - Tokens added to test names: REQ-001..007 (unit `organize.test.js`), REQ-017 (`tab-actions.test.js`), REQ-018 (`local-models.test.js`); `tests/e2e/organize.test.js` header carries REQ-001/002. Existing tests only; no new tests were needed.
 - `screenshot.png` regenerated with dummy tab titles via `node tests/e2e/screenshot-dummy.js ../screenshot.png` (run from `tests/`). Not uploaded anywhere.
 - Still untraced e2e files: `manager.test.js` (no matching REQ yet), `harness.js`, `run-batches.js`, `package.json`.
+
+## Round 5
+
+- Blocker from the Round 4 review: no fully green e2e run. Evidence: machine load average was 90 to 215 on an 18-core Mac (`uptime`, 32 logged-in users, other apps busy), and failures were timeouts that moved between files. Under that load, `manager.test.js` failed 9 of 23 tests with the old harness; the same file passed 23/23 after the harness change below, with no assertion edited.
+- Harness changes (assertions identical; waits only get longer and stop as soon as true): every wait and Playwright default timeout is multiplied by a load scale (`os.loadavg()` over core count, 1 to 8, or `TABVIEW_TIMEOUT_SCALE`); explicit per-test timeouts (the four 30000 ms toast waits) scale too; `waitToast` now reads a toast log kept by an in-page MutationObserver, because the toast is on screen only ~2.2 s and 100 ms polling missed it under load; a toast dismissed on purpose by a test is forgotten, so a wait never returns the previous action's toast; `chrome://theme/` console lines (Chromium's own logo fetch) are not counted as page errors; `test:e2e` runs files one at a time (`--test-concurrency=1`).
+- One real failure was found on the way (`organizing twice reports there is nothing to do`): my first `waitToast` rewrite returned the previous toast. Fixed in the harness (dismissals), not by editing the test.
+- New requirements REQ-023 (render, search, escape) and REQ-024 (capture, skipped not failed) tokened in `tests/e2e/manager.test.js`. All 24 REQs now have a token.
+- `src/manager.js` split: 849 to 461 lines; rendering, cards and selection moved unchanged into `src/manager-render.js` (389 lines), added to `manager.html`, the store zip list and the DEV/TEST builder (REQ-022 guards this).
+- `screenshot.png` retaken (`tests/e2e/screenshot-dummy.js`): toast gone, titles centered and not clipped, all 12 cards visible, 45 KB. The fixture server takes optional `fs`, `m`, `c` query params for heading size only.

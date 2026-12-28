@@ -15,7 +15,7 @@ before(async () => {
 });
 after(async () => { await h?.close(); });
 
-test("renders one card per tab with title, URL, position badge, and a tab count", async () => {
+test("REQ-023#51d8 renders one card per tab with title, URL, position badge, and a tab count", async () => {
   assert.deepEqual(await h.cardSlugs(), ["alpha", "bravo", "charlie", "delta"]);
   assert.equal(await h.card("bravo").locator(".title").textContent(), "Bravo Report");
   assert.match(await h.card("bravo").locator(".title").getAttribute("title"), /\/bravo\?t=Bravo/);
@@ -26,11 +26,11 @@ test("renders one card per tab with title, URL, position badge, and a tab count"
   assert.deepEqual(await h.page.locator(".index-badge").allTextContents(), ["2", "3", "4", "5"]);
 });
 
-test("the manager tab itself is never listed", async () => {
+test("REQ-023#51d8 the manager tab itself is never listed", async () => {
   assert.equal(await h.page.locator(`.tab-card[data-url^="chrome-extension://"]`).count(), 0);
 });
 
-test("Refresh All Captures produces a real screenshot and a RAM reading for every tab", async () => {
+test("REQ-024#9bf6 Refresh All Captures produces a real screenshot and a RAM reading for every tab", async () => {
   await h.page.click("#captureAll");
   await h.waitToast(/Captured 4 previews$/, 30000);
   const srcs = await h.page.locator(".tab-card .preview > img").evaluateAll(els => els.map(e => e.src.slice(0, 22)));
@@ -51,7 +51,7 @@ test("Cmd/Ctrl+R re-captures instead of reloading the page", async () => {
   assert.equal(await h.page.evaluate(() => window.__notReloaded), true);
 });
 
-test("capture reports tabs it cannot screenshot as skipped, not failed", async () => {
+test("REQ-024#9bf6 capture reports tabs it cannot screenshot as skipped, not failed", async () => {
   const [id] = await h.page.evaluate(async () => [(await chrome.tabs.create({ url: "chrome://version/", active: false })).id]);
   await h.until(() => h.page.evaluate(id => !!document.querySelector(`.tab-card[data-tab-id="${id}"]`), id), "chrome:// card");
   await h.page.click("#captureAll");
@@ -61,14 +61,14 @@ test("capture reports tabs it cannot screenshot as skipped, not failed", async (
   await h.until(async () => (await h.cardSlugs()).length === 4, "card removed");
 });
 
-test("search filters by title, highlights the match, and updates the count", async () => {
+test("REQ-023#51d8 search filters by title, highlights the match, and updates the count", async () => {
   await h.page.fill("#searchInput", "docs");
   assert.deepEqual(await h.cardSlugs(), ["alpha", "delta"]);
   assert.equal(await h.page.locator(".window-tab-count").textContent(), "(2)");
   assert.equal(await h.card("alpha").locator(".title mark, .title .highlight, .title b, .title span").first().textContent(), "Docs");
 });
 
-test("search matches the URL too, and a miss hides the whole window", async () => {
+test("REQ-023#51d8 search matches the URL too, and a miss hides the whole window", async () => {
   await h.page.fill("#searchInput", "/charlie");
   assert.deepEqual(await h.cardSlugs(), ["charlie"]);
   await h.page.fill("#searchInput", "zzz-nothing");
@@ -93,7 +93,7 @@ test("search text with HTML in it is shown as text, not rendered", async () => {
   assert.equal(await h.page.evaluate(() => window.__xss), undefined);
 });
 
-test("a tab title containing HTML is escaped on the card and in the sidebar", async () => {
+test("REQ-023#51d8 a tab title containing HTML is escaped on the card and in the sidebar", async () => {
   const [id] = await h.open([{ slug: "evil", title: "<b id=injected>bold</b>&amp;" }]);
   await h.until(async () => (await h.card("evil").locator(".title").textContent()).includes("<b"), "title to load");
   assert.equal(await h.page.locator("#injected").count(), 0);

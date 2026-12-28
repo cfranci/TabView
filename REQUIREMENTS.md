@@ -96,6 +96,8 @@ One line each (the check hashes the line). Never reuse or renumber an ID; mark `
 - REQ-020 [active] Given the DEV frame, the TEST frame, and the production icon, When their outer edge pixels are compared, Then the DEV and TEST colors differ from each other and from every production edge pixel.
 - REQ-021 [active] Given a DEV or TEST build is made, When it finishes, Then the committed manifest.json and icon128.png are unchanged and the output is a separate folder under build/.
 - REQ-022 [active] Given the scripts that manager.html loads, When compared with the store zip file list, Then every local script is packaged and the DEV/TEST builder copies the same files.
+- REQ-023 [active] Given open tabs, When the manager page loads or the user searches, Then one card per tab shows its title and URL, the manager tab is never listed, search filters by title or URL, and HTML in a title is shown as text.
+- REQ-024 [active] Given open tabs, When the user refreshes captures, Then every capturable tab gets a real screenshot and a RAM reading, and tabs that cannot be captured are reported as skipped, not failed.
 
 ## Open questions
 
