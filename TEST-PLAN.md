@@ -80,3 +80,4 @@ Tier: MVP. Tokens from `flow trace --token`. Commands (from `tests/`): `npm run 
 - Open product questions and branch/merge decisions are unchanged and left for CF.
 - Hang found and fixed during Round 6: the first `waitToast` tightening (spent toasts) made `Cmd/Ctrl+R re-captures...` wait forever, because the in-page observer did not log a same-text toast re-shown while the old one was still visible (`toast()` rewrites the text but the words match). The observer now logs any text rewrite of the toast element. No assertion changed. `run-batches.js` and `test:e2e` also pass `--test-timeout=300000` so a stuck Chromium fails a test instead of hanging the run (before, node's default was no limit).
 - Round 6 results: unit 7 batches / 31 tests pass; e2e 27 batches / 124 tests pass; full `npm run test:e2e` 124 pass, 0 fail, 0 skipped, 0 todo.
+- Round 6 screenshot.png retaken: idle badge no longer overlaps RAM badge.
