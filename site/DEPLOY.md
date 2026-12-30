@@ -61,7 +61,7 @@ including `upgrade.html` — no other change is needed.
 
 ## Before going live — CF decisions
 
-- Replace the `CWS_URL_PLACEHOLDER` link in `site/index.html` with the real
+- Replace the `https://chromewebstore.google.com/detail/tabview/amckklnjhhkfaaenlfegbgpgfleamlgb` link in `site/index.html` with the real
   Chrome Web Store URL once the listing is published.
 - Review `site/upgrade.html` (it is marked **DRAFT, not live**): confirm the
   free/premium split, prices, billing options, and the 30-day trial in
