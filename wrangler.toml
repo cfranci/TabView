@@ -12,4 +12,4 @@ binding = "WAITLIST_DB"
 database_name = "tabview-waitlist"
 # Placeholder: replace with the real id from `wrangler d1 create tabview-waitlist`
 # (see site/WAITLIST.md). Do not deploy with this placeholder.
-database_id = "REPLACE_AFTER_CREATE"
+database_id = "d18b8209-fc79-4b7e-bfb2-9741426fbcbf"
