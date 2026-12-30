@@ -6,12 +6,6 @@
   <link rel="stylesheet" href="manager.css">
 </head>
 <body>
-  <div id="updateBanner" class="update-banner hidden">
-    <span id="updateBannerText">A new version of TabView is available.</span>
-    <button id="updateReloadBtn" title="Apply the update you just pulled">Reload now</button>
-    <a id="updateRepoLink" href="#" title="Open the repo / update instructions">How to update</a>
-    <button id="updateDismiss" class="update-dismiss" title="Dismiss">✕</button>
-  </div>
   <header>
     <button id="toggleSidebar" class="icon-btn sidebar-toggle" title="Show or hide the list of every open URL">☰</button>
     <h1>TabView</h1>
@@ -68,7 +62,7 @@
 
       <div id="anthropicSettings">
         <label for="apiKeyInput">Anthropic API Key</label>
-        <p class="settings-hint">Required for AI features. Get one at <span class="settings-link" data-url="https://console.anthropic.com/settings/keys">console.anthropic.com</span>. Stored locally only.</p>
+        <p class="settings-hint">Required for AI features. Get one at <span class="settings-link" data-url="https://console.anthropic.com/settings/keys">console.anthropic.com</span>. Stored on this device only.</p>
         <div class="settings-row">
           <input type="password" id="apiKeyInput" placeholder="sk-ant-...">
           <button id="saveApiKey">Save</button>
@@ -79,7 +73,7 @@
 
       <div id="openrouterSettings" class="hidden">
         <label for="openrouterKeyInput">OpenRouter API Key</label>
-        <p class="settings-hint">Get one at <span class="settings-link" data-url="https://openrouter.ai/keys">openrouter.ai/keys</span>. Stored locally only.</p>
+        <p class="settings-hint">Get one at <span class="settings-link" data-url="https://openrouter.ai/keys">openrouter.ai/keys</span>. Stored on this device only.</p>
         <div class="settings-row">
           <input type="password" id="openrouterKeyInput" placeholder="sk-or-...">
           <button id="saveOpenrouterKey">Save</button>
@@ -121,8 +115,17 @@
           </select>
           <button id="refreshLocalModels">Refresh</button>
         </div>
+        <p class="settings-hint" id="ollamaOriginsHint" style="margin-top:8px">Ollama answering 403? Start it with <code>OLLAMA_ORIGINS=chrome-extension://*</code> and restart it.</p>
         <p class="settings-status" id="localStatus"></p>
       </div>
+
+      <h3 style="margin-top:24px">Key storage</h3>
+      <p class="settings-hint">API keys never leave your device except to the provider they belong to, and are readable only by TabView itself (not by web pages). By default they are kept in this browser's extension storage so you stay set up between sessions.</p>
+      <label class="settings-check"><input type="checkbox" id="sessionOnlyKeys"> Forget my keys when the browser closes (memory only)</label>
+      <div class="settings-row" style="margin-top:8px">
+        <button id="clearAllKeys" class="settings-danger">Clear all keys</button>
+      </div>
+      <p class="settings-status" id="keyStorageStatus"></p>
 
       <h3 style="margin-top:24px">AI Prompts</h3>
       <p class="settings-hint">Edit the instructions the model is given for each AI feature — for example, tell Auto-group which projects and groups to sort tabs into. The required output format is appended automatically and can't be removed.</p>
@@ -219,10 +222,7 @@
   <!-- Hover summary tooltip -->
   <div id="hoverTooltip" class="hover-tooltip hidden"></div>
 
-  <!-- Floating share + help buttons -->
-  <button id="shareBtn" class="floating-btn floating-btn-left" title="Share TabView with a friend (coming soon)" aria-label="Share TabView">
-    <span class="floating-icon">⤴</span>
-  </button>
+  <!-- Floating help button -->
   <button id="helpBtn" class="floating-btn floating-btn-right" title="Help — features, shortcuts, tips" aria-label="Help">
     <span class="floating-icon">?</span>
   </button>
@@ -326,7 +326,15 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="organize.js"></script>
-  <script src="manager.js"></script>
+  <script src="src/organize.js"></script>
+  <script src="src/manager-dnd.js"></script>
+  <script src="src/manager.js"></script>
+  <script src="src/manager-render.js"></script>
+  <script src="src/manager-settings.js"></script>
+  <script src="src/manager-actions.js"></script>
+  <script src="src/manager-sessions.js"></script>
+  <script src="src/manager-ai.js"></script>
+  <script src="src/manager-organize.js"></script>
+  <script src="src/manager-init.js"></script>
 </body>
 </html>

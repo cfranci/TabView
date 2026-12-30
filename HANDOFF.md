@@ -17,7 +17,7 @@ v2.0, functional. All v1 features preserved. New in v2:
 
 ## Key Files
 - `manifest.json` -- Manifest V3, permissions: tabs, activeTab, debugger, tabGroups
-- `background.js` -- Service worker: handles extension icon click, debugger-based tab capture
+- `src/background.js` -- Service worker: handles extension icon click, debugger-based tab capture
 - `manager.html/js/css` -- The tab manager page (opens in a new tab)
 - `icon128.png` -- 128x128 extension icon
 

@@ -203,35 +203,7 @@ mark {
 .settings-panel.hidden { display: none; }
 #anthropicSettings.hidden, #openrouterSettings.hidden, #localSettings.hidden { display: none; }
 
-/* Update banner */
-.update-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 18px;
-  background: #14223f;
-  border-bottom: 1px solid #2a3a5c;
-  color: #d7e3ff;
-  font-size: 13px;
-}
-.update-banner.hidden { display: none; }
-.update-banner button {
-  background: #3a63b8;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 5px 12px;
-  cursor: pointer;
-}
-.update-banner button:hover { background: #4f8bff; }
-.update-banner a { color: #9bc0ff; text-decoration: underline; cursor: pointer; }
-.update-banner .update-dismiss {
-  margin-left: auto;
-  background: transparent;
-  color: #9bb3da;
-  padding: 4px 8px;
-}
-.update-banner .update-dismiss:hover { background: rgba(255,255,255,0.08); }
+/* Settings content */
 .settings-content {
   padding: 20px 28px;
   max-width: 720px;
@@ -831,7 +803,7 @@ body.shift-held .tab-card:hover {
 /* Idle-time badge (bottom-right of preview) — how long since the tab was active */
 .idle-badge {
   position: absolute;
-  bottom: 8px;
+  bottom: 52px; /* 44px info bar (see .info min-height) + 8px, so it sits on the preview, not over the RAM badge */
   right: 8px;
   background: rgba(0, 0, 0, 0.62);
   color: #9a9a9a;
@@ -1230,7 +1202,6 @@ body.shift-held .tab-card:hover {
   color: #fff;
   transform: translateY(-2px);
 }
-.floating-btn-left { left: 24px; }
 .floating-btn-right { right: 24px; }
 .floating-icon {
   font-size: 18px;
@@ -1315,7 +1286,6 @@ body.shift-held .tab-card:hover {
 }
 .sidebar.hidden { display: none; }
 body.sidebar-open { padding-left: 320px; }
-body.sidebar-open .floating-btn-left { left: 344px; }
 body.sidebar-open .action-bar { left: calc(50% + 160px); }
 .sidebar-header {
   display: flex;
@@ -1396,3 +1366,5 @@ body.sidebar-open .action-bar { left: calc(50% + 160px); }
   font-size: 16px !important;
 }
 .sidebar-toggle:hover { background: #252525; color: #fff; }
+
+.settings-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ccc; margin-top: 8px; cursor: pointer; }

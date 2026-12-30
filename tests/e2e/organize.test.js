@@ -1,3 +1,4 @@
+// REQ-001#13d7 REQ-002#2c4c (sort modes applied to the real tab strip)
 // The no-AI organizer, order rules, undo, Cleanup, and the URL sidebar,
 // checked against Chrome's real tab strip.
 const { test, before, after, beforeEach } = require("node:test");
@@ -148,6 +149,12 @@ test("Edit order rules opens Settings with the defaults; Save and Reset persist"
 
 test("Cleanup lists duplicates and empty tabs with reasons and closes only the ticked ones", async () => {
   await h.open(["keep", "dup", "dup", { url: "about:blank" }]);
+  // A blank tab can first render with an empty URL; the manager must refresh the
+  // card when the real URL arrives, so wait for the duplicate pair and blank tab.
+  await h.until(() => h.page.evaluate(() => {
+    const urls = [...document.querySelectorAll(".tab-card")].map(c => c.dataset.url || "");
+    return urls.filter(u => /\/dup\?/.test(u)).length === 2 && urls.includes("about:blank");
+  }), "duplicate pair and blank tab rendered with final URLs");
   await h.page.click("#quickSuggestCloses");
   assert.equal(await h.page.locator("#aiModalTitle").textContent(), "Cleanup");
   assert.match(await h.page.locator("#aiModalBody p").first().textContent(), /^\s*2 tabs look safe to close/);

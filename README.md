@@ -56,15 +56,7 @@ TabView isn't on the Chrome Web Store -- install it manually in about 30 seconds
 
 ## Updating
 
-Chrome doesn't auto-update extensions loaded in Developer Mode, so TabView checks GitHub itself: when a newer version is on the production branch, the toolbar icon shows an **↑** badge and a blue banner appears at the top of the TabView page.
-
-To apply an update:
-
-- **macOS:** double-click **`update.command`** in the TabView folder (pulls the latest and rebuilds the trackpad helper).
-- **Windows:** double-click **`update.bat`**.
-- **Or manually:** run `git pull` in the folder.
-
-Then click **Reload now** in TabView's banner (or hit Reload on the TabView card in `chrome://extensions`).
+Chrome Web Store installs update automatically. If you loaded the extension unpacked from this repo, run `git pull` in the folder (or double-click `update.command` on macOS / `update.bat` on Windows) and press Reload on the TabView card in `chrome://extensions`. The extension makes no network request to check for updates.
 
 ## Trackpad swipe (macOS, optional)
 
@@ -99,11 +91,16 @@ Click **Merge Windows** in the header to pull every tab from all other Chrome wi
 cd tests
 npm install        # once; installs Playwright
 npm test           # unit tests, then browser tests
+npm run batches:unit   # or batches:e2e: run in batches of 5 and name the failing tests
 ```
 
-- `tests/unit` covers the organizer logic in `organize.js` (ordering, account and project detection, close suggestions).
+- `tests/unit` covers the organizer logic in `src/organize.js` (ordering, account and project detection, close suggestions).
 - `tests/e2e` loads the unpacked extension in headless Chromium and drives the real manager page against local fixture pages: rendering, captures, search, sorting, selection, grouping, windows, drag and drop, sessions, settings, the organizer, Cleanup, the sidebar, and the AI features (answered by a fake local model server, so no key is needed).
 - Tab discarding is stubbed in the browser tests: really discarding a tab crashes Chromium while a test driver is attached to it.
+
+## DEV and TEST builds
+
+`python3 scripts/build-env.py dev` (or `test`) writes a loadable copy to `build/TabView-DEV` (or `-TEST`) with the name marked and an orange (DEV) or blue (TEST) framed icon. An unframed icon is the production build. Needs Pillow.
 
 ## Permissions
 
@@ -114,13 +111,12 @@ npm test           # unit tests, then browser tests
 | `debugger` | Capture tab screenshots without switching tabs (Chrome DevTools Protocol) |
 | `tabGroups` | Create and name tab groups |
 | `storage` | Save settings, sessions, and crash-recovery snapshots locally |
-| `alarms` | Periodic auto-save and update checks |
-| `contextMenus` | Right-click toggle for the trackpad swipe helper |
-| `nativeMessaging` | Talk to the macOS trackpad swipe helper |
-| `declarativeNetRequestWithHostAccess` | Send requests to your local model server with the server's own origin; Ollama rejects requests from extension origins otherwise. Only applies to TabView's own requests to that server |
-| host access | `api.anthropic.com` / `openrouter.ai` for AI features, `raw.githubusercontent.com` for update checks, `localhost` / `127.0.0.1` for local models |
+| `alarms` | Periodic auto-save (crash recovery) |
+| host access | `api.anthropic.com` / `openrouter.ai` for AI features, `localhost` / `127.0.0.1` for local models |
 | optional host access | Asked for only when you connect a model server on another machine, and only for that host |
+
+Ollama note: Ollama refuses requests from browser extensions unless started with `OLLAMA_ORIGINS=chrome-extension://*`. TabView shows this hint in Settings and on a 403.
 
 ## License
 
-MIT
+[MIT](LICENSE). Copyright (c) 2026 Chase Francis.

@@ -83,7 +83,7 @@ test("the × on a card closes that tab", async () => {
   assert.deepEqual(await h.cardSlugs(), ["b"]);
 });
 
-test("Group makes a named Chrome tab group and renders it as a cluster", async () => {
+test("REQ-017#d079 Group makes a named Chrome tab group and renders it as a cluster", async () => {
   await h.open(["a", "b", "c"]);
   await h.select("a");
   await h.select("c");
@@ -137,7 +137,7 @@ test("group header: select all in group, Ungroup, and Close Group", async () => 
   assert.deepEqual(await h.slugs(), ["c"]);
 });
 
-test("Discard sends the selected tabs to be unloaded and marks them paused", async () => {
+test("REQ-017#d079 Discard sends the selected tabs to be unloaded and marks them paused", async () => {
   const ids = await h.open(["a", "b", "c"]);
   const discarded = await h.stubDiscard();
   await h.select("a");
@@ -177,7 +177,7 @@ test("a group's Pause button unloads only that group, then reads Paused", async 
   await h.reload();
 });
 
-test("Close removes every selected tab", async () => {
+test("REQ-017#d079 Close removes every selected tab", async () => {
   await h.open(["a", "b", "c"]);
   await h.select("a");
   await h.select("c");
@@ -245,7 +245,7 @@ test("Move Here empties another window into the TabView window", async () => {
   assert.deepEqual(await h.slugs(), ["a", "x", "y"]);
 });
 
-test("Merge Windows combines everything and keeps tab groups intact", async () => {
+test("REQ-017#d079 Merge Windows combines everything and keeps tab groups intact", async () => {
   await h.open(["a"]);
   const winId = await secondWindow(["x", "y", "z"]);
   await h.page.evaluate(async winId => {

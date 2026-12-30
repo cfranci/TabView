@@ -35,6 +35,16 @@ supply their own API key and explicitly trigger each AI action. When they do, th
 extension sends the relevant tab titles and URLs to the provider the user chose.
 No AI request is made otherwise.
 
+**localhost / 127.0.0.1** — Reach a model server (Ollama, LM Studio, llama.cpp,
+Jan) running on the user's own machine, only when they choose the Local model
+provider.
+
+**Optional host permissions (http://*/*, https://*/*)** — Never granted at install.
+Requested at runtime with chrome.permissions.request, for ONE host only, when the
+user presses Connect on a model server running on another machine. Declining leaves
+every other feature working. Required because the server's address is chosen by
+the user and cannot be known in advance.
+
 ## Are you using remote code?
 No. All code is bundled in the package. The extension calls remote HTTP APIs for
 data only; it does not load or execute any remote scripts.

@@ -1,16 +1,31 @@
 {
   "manifest_version": 3,
   "name": "TabView",
-  "version": "3.1",
+  "version": "4.0.0",
   "description": "Visual tab manager with RAM monitoring, multi-select, tab grouping, window management, and AI-assisted organization.",
-  "permissions": ["tabs", "activeTab", "debugger", "tabGroups", "storage", "alarms", "contextMenus", "nativeMessaging", "declarativeNetRequestWithHostAccess"],
-  "host_permissions": ["https://api.anthropic.com/*", "https://openrouter.ai/*", "https://raw.githubusercontent.com/*", "http://localhost/*", "http://127.0.0.1/*"],
-  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "debugger",
+    "tabGroups",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://api.anthropic.com/*",
+    "https://openrouter.ai/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
   "action": {
     "default_title": "Open TabView"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/background.js"
   },
   "icons": {
     "128": "icon128.png"

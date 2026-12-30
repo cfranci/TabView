@@ -38,7 +38,7 @@ test("the address starts at the Ollama default and presets fill in common server
   assert.equal(await h.getStorage("tabview_local_host"), undefined, "a preset alone saves nothing");
 });
 
-test("Connect tidies the address, saves it, lists the models, and turns AI on", async () => {
+test("REQ-018#080f Connect tidies the address, saves it, lists the models, and turns AI on", async () => {
   assert.equal(await aiEnabled(), false);
   const port = new URL(h.base).port;
   await connect(`  127.0.0.1:${port}/v1/  `);
@@ -69,15 +69,8 @@ test("the settings survive a reload: address shown, model kept, AI still on", as
   assert.equal(await aiEnabled(), true);
 });
 
-test("requests reach the server with its own origin, not the extension's (Ollama rejects those)", async () => {
-  await connect(h.base);
-  const r = await h.send(SUMMARY);
-  assert.equal(r.success, true);
-  assert.ok(h.server.apiRequests.length >= 2);
-  for (const req of h.server.apiRequests) {
-    assert.ok(!(req.origin || "").startsWith("chrome-extension://"), `${req.path} sent origin ${req.origin}`);
-  }
-  assert.equal(h.server.apiRequests.find(r => r.path === "/v1/chat/completions").origin, h.base);
+test("the Ollama setup hint (OLLAMA_ORIGINS) is shown in the local-model settings", async () => {
+  assert.match(await h.page.locator("#ollamaOriginsHint").textContent(), /OLLAMA_ORIGINS=chrome-extension:\/\/\*/);
 });
 
 test("an OpenAI-style server (LM Studio, llama.cpp) lists models and answers", async () => {
@@ -209,7 +202,7 @@ test("the manifest can ask for other hosts on demand without requiring them up f
   assert.ok(!m.host_permissions.some(p => p.includes("*://*") || p === "<all_urls>" || p.startsWith("http://*")));
 });
 
-test("the whole flow in the UI: connect, then Auto-Group runs on the linked model", async () => {
+test("REQ-018#080f the whole flow in the UI: connect, then Auto-Group runs on the linked model", async () => {
   await h.page.evaluate(async () => {
     const me = await chrome.tabs.getCurrent();
     const others = (await chrome.tabs.query({})).filter(t => t.id !== me.id).map(t => t.id);
