@@ -57,11 +57,11 @@
 
     <h2>Where your data goes</h2>
     <ul>
-      <li><strong>Stays on your device by default.</strong> Tab data, screenshots, settings, sessions, and your API key are stored locally in Chrome storage on your computer. TabView does not run any server and does not send your data to us. We never receive it — except for the email and optional phone number you enter on the /upgrade waitlist form, described below.</li>
+      <li><strong>Stays on your device by default.</strong> Tab data, screenshots, settings, sessions, and your API key are stored locally in Chrome storage on your computer. The TabView extension does not run any server and does not send your data to us; the only information we receive is what you choose to enter on the /upgrade waitlist form.</li>
       <li><strong>Optional AI features.</strong> If you enable AI (auto-group, suggest closes, tab summaries, or natural-language search) you supply your own API key for Anthropic or OpenRouter, or point TabView at a local model server. Only when you click an AI action does TabView send the relevant tab titles and URLs to the provider you selected, solely to produce that result. Your key is sent only to the provider it belongs to. Those providers handle that data under their own privacy policies (Anthropic: <a href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</a>, OpenRouter: <a href="https://openrouter.ai/privacy">openrouter.ai/privacy</a>).</li>
       <li><strong>Model list.</strong> When you open the OpenRouter model picker in Settings, TabView fetches the public model list from <code>openrouter.ai/api/v1/models</code>. No tab data is sent with that request.</li>
       <li><strong>The /upgrade Pro waitlist.</strong> If you join the waitlist on /upgrade, we store the email address you enter, and a phone number only if you provide one, along with your consent choices and the consent text, the page you signed up from, and the date and time. This information is stored in a Cloudflare D1 database. We use it only to contact you about TabView Pro. We never sell it. You can ask us to remove it at any time by emailing <a href="mailto:support@tabview.co">support@tabview.co</a>. Separately, to slow down repeated signups, we store a one-way SHA-256 hash of your IP address (never the IP itself) with a timestamp, kept only briefly for rate limiting.</li>
-      <li><strong>If you do not enable AI features, no data leaves your device at all.</strong></li>
+      <li><strong>If you do not enable AI features, the extension sends no data off your device.</strong></li>
     </ul>
 
     <h2>How your API keys are handled</h2>
