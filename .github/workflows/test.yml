@@ -10,6 +10,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Unit tests (no dependencies needed)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow for REQ-019..021 (scripts/build-env.py)
+        run: pip install -r scripts/requirements.txt
+      - name: Unit tests
         working-directory: tests
         run: node --test "unit/*.test.js"
