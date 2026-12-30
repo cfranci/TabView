@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TabView Privacy Policy</title>
+<meta name="description" content="TabView privacy policy: what the extension accesses, where your data goes, and how your API keys are handled.">
+<link rel="icon" href="icon128.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+      <img src="icon128.png" width="56" height="56" alt="TabView icon">
+      <span>TabView</span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html">Home</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+      <a href="upgrade.html">Upgrade</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="prose">
+    <h1>TabView Privacy Policy</h1>
+    <p class="effective">Effective date: December 30, 2026</p>
+
+    <p>TabView is a visual tab manager for Chrome. This policy explains what data it touches and where that data goes. The short version: your data stays on your device, except for optional AI requests that you trigger yourself.</p>
+
+    <h2>What TabView accesses</h2>
+    <ul>
+      <li><strong>Tab information</strong> (titles, URLs, and favicons) for your open tabs, used to build the visual grid, search, grouping, and session features.</li>
+      <li><strong>Tab screenshots and memory readings</strong>, captured locally to show preview cards and per-tab memory use.</li>
+      <li><strong>Your settings, saved sessions, and crash-recovery snapshots.</strong></li>
+      <li><strong>An API key you optionally provide</strong> for AI features.</li>
+    </ul>
+
+    <h2>Permissions</h2>
+    <p>TabView (version 4.0.0) requests these Chrome permissions, and only these:</p>
+    <table>
+      <thead><tr><th scope="col">Permission</th><th scope="col">Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>tabs</code></td><td>Read tab titles, URLs, and favicons</td></tr>
+        <tr><td><code>activeTab</code></td><td>Access the current tab</td></tr>
+        <tr><td><code>debugger</code></td><td>Capture tab screenshots without switching tabs (Chrome DevTools Protocol)</td></tr>
+        <tr><td><code>tabGroups</code></td><td>Create and name tab groups</td></tr>
+        <tr><td><code>storage</code></td><td>Save settings, sessions, and crash-recovery snapshots locally</td></tr>
+        <tr><td><code>alarms</code></td><td>Periodic auto-save (crash recovery, every 2 minutes)</td></tr>
+        <tr><td>Host access</td><td><code>api.anthropic.com</code> and <code>openrouter.ai</code> for AI features; <code>localhost</code> and <code>127.0.0.1</code> for local models</td></tr>
+        <tr><td>Optional host access</td><td>Asked for only when you connect a model server on another machine, and only for that host</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Where your data goes</h2>
+    <ul>
+      <li><strong>Stays on your device by default.</strong> Tab data, screenshots, settings, sessions, and your API key are stored locally in Chrome storage on your computer. TabView does not run any server and does not send your data to us. We never receive it.</li>
+      <li><strong>Optional AI features.</strong> If you enable AI (auto-group, suggest closes, tab summaries, or natural-language search) you supply your own API key for Anthropic or OpenRouter, or point TabView at a local model server. Only when you click an AI action does TabView send the relevant tab titles and URLs to the provider you selected, solely to produce that result. Your key is sent only to the provider it belongs to. Those providers handle that data under their own privacy policies (Anthropic: <a href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</a>, OpenRouter: <a href="https://openrouter.ai/privacy">openrouter.ai/privacy</a>).</li>
+      <li><strong>Model list.</strong> When you open the OpenRouter model picker in Settings, TabView fetches the public model list from <code>openrouter.ai/api/v1/models</code>. No tab data is sent with that request.</li>
+      <li><strong>If you do not enable AI features, no data leaves your device at all.</strong></li>
+    </ul>
+
+    <h2>How your API keys are handled</h2>
+    <ul>
+      <li>A key is stored only in TabView's own extension storage in your browser (<code>chrome.storage</code>), which web pages and other extensions cannot read. It is never written to a file, synced to a server, or logged.</li>
+      <li>By default it is kept between sessions. In Settings &gt; Key storage you can choose "Forget my keys when the browser closes" and TabView keeps keys in memory only.</li>
+      <li>Settings &gt; Key storage &gt; "Clear all keys" removes every key at once, and each provider also has its own Clear button.</li>
+      <li>A key is sent only to the provider it belongs to (Anthropic, OpenRouter, or the model server you entered), and only when you run an AI action.</li>
+      <li>Anyone with access to your unlocked browser profile and its developer tools could read keys stored in your profile, so use a key with a spending limit.</li>
+    </ul>
+
+    <h2>What we do not do</h2>
+    <ul>
+      <li>We do not sell or share your data.</li>
+      <li>We do not use your data for advertising or analytics.</li>
+      <li>We do not track you, and we operate no backend that collects your information.</li>
+      <li>This website uses no third-party trackers or analytics.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy: open an issue on the <a href="https://github.com/cfranci/TabView/issues">TabView GitHub issues page</a>.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the updated version will be posted at this same location with a new date.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-brand">
+      <img src="icon128.png" width="64" height="64" alt="TabView icon">
+      <span>TabView 4.0.0</span>
+    </div>
+    <nav aria-label="Footer" style="display:flex;gap:20px">
+      <a href="index.html">Home</a>
+      <a href="upgrade.html">Upgrade</a>
+      <a href="https://github.com/cfranci/TabView">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

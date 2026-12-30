@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TabView — See every tab as a visual preview</title>
+<meta name="description" content="TabView is a Chrome extension that shows all your tabs as visual previews in a single grid — monitor RAM, multi-select, group tabs, and merge windows.">
+<link rel="icon" href="icon128.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+      <img src="icon128.png" width="56" height="56" alt="TabView icon">
+      <span>TabView</span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="upgrade.html">Upgrade</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="home-hero">
+    <div class="wrap">
+      <img class="brand-icon" src="icon128.png" width="96" height="96" alt="TabView icon">
+      <h1>See every tab.<br><span>Organize the way you work.</span></h1>
+      <p class="lead">TabView is a Chrome extension that shows all your tabs as visual previews in a single grid — monitor RAM usage, multi-select tabs, create groups, and merge windows, all from one place.</p>
+      <a class="button primary" href="CWS_URL_PLACEHOLDER" title="Chrome Web Store listing — placeholder, not published yet">Add to Chrome<small>Chrome Web Store listing coming soon</small></a>
+      <p class="placeholder-note">The Chrome Web Store listing is not published yet. The button above is a placeholder (<code>CWS_URL_PLACEHOLDER</code>) until the listing exists.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="block" aria-labelledby="features-title">
+      <div class="section-head">
+        <h2 id="features-title">What TabView does</h2>
+        <p>Everything below is in TabView 4.0.0. No account, no backend, no telemetry.</p>
+      </div>
+      <div class="feature-grid">
+        <article><h3>Visual tab previews</h3><p>Captures screenshots of all your tabs in the background, without disruptive tab switching, so you can see what each tab is at a glance.</p></article>
+        <article><h3>Per-tab RAM usage</h3><p>See JS heap memory for each tab, captured alongside screenshots. High-memory tabs (100+ MB) are highlighted in orange.</p></article>
+        <article><h3>Multi-select and grouping</h3><p>Check the box on any tab card to select several at once, then group them with a name and color using Chrome's native tab groups.</p></article>
+        <article><h3>Discard and close</h3><p>Unload selected tabs from memory without closing them to free RAM, or close one tab or a whole selection in one click.</p></article>
+        <article><h3>Merge windows</h3><p>One click pulls every tab from all other Chrome windows into the current window.</p></article>
+        <article><h3>Drag, drop, and live updates</h3><p>Drag cards to rearrange your actual Chrome tab order, and click any preview to jump straight to that tab. The grid stays in sync as you open, close, or move tabs.</p></article>
+        <article><h3>Organize without AI</h3><p>Reorder tabs so related ones sit together — by type, logged-in account, or project — with order rules for tabs you always want first, plus rule-based close suggestions and a sidebar of every open URL.</p></article>
+        <article><h3>AI with your own model</h3><p>Auto-group, close suggestions, search, and summaries run on Anthropic, OpenRouter, or a local model (Ollama, LM Studio, llama.cpp, Jan, or any OpenAI-compatible server). You bring your own key.</p></article>
+        <article><h3>Local by default</h3><p>Your tab data, screenshots, settings, and saved sessions stay on your device in Chrome storage. TabView runs no server and sends no telemetry.</p></article>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="install-title">
+      <div class="section-head">
+        <h2 id="install-title">Not on the Chrome Web Store yet</h2>
+        <p>Until the listing is published, install TabView manually in about 30 seconds from the source on GitHub.</p>
+      </div>
+      <div class="wrap" style="max-width:760px">
+        <ol style="color:#c9c9c9;font-size:15px;padding-left:22px">
+          <li>Download the repo from <a href="https://github.com/cfranci/TabView">github.com/cfranci/TabView</a> (green <strong>Code</strong> button, then <strong>Download ZIP</strong>, or <code>git clone https://github.com/cfranci/TabView.git</code>).</li>
+          <li>Open <code>chrome://extensions</code> in Chrome.</li>
+          <li>Turn on <strong>Developer mode</strong> in the top-right corner.</li>
+          <li>Click <strong>Load unpacked</strong> and select the TabView folder.</li>
+          <li>Pin TabView from the puzzle-piece icon so it is always one click away.</li>
+        </ol>
+        <p style="color:var(--muted);font-size:14px;margin-top:16px">Clone the repo rather than downloading the ZIP so you can update later with one <code>git pull</code> and a Reload on the TabView card.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-brand">
+      <img src="icon128.png" width="64" height="64" alt="TabView icon">
+      <span>TabView 4.0.0</span>
+    </div>
+    <nav aria-label="Footer" style="display:flex;gap:20px">
+      <a href="privacy.html">Privacy</a>
+      <a href="upgrade.html">Upgrade</a>
+      <a href="https://github.com/cfranci/TabView">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
