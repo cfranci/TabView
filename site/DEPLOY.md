@@ -1,74 +1,32 @@
-# Deploying the TabView site to Cloudflare Pages
+# Deploying the TabView site (Cloudflare Pages)
 
-Target: **https://tabview.endpoints.one**
+Target: **https://tabview.co** (canonical, per CF on Dec 30, 2026). Chrome Web Store privacy URL: **https://tabview.co/privacy**.
+Zone: `tabview.co` (Cloudflare zone `bee8e995a4823b35fde980e7aaa5e5ed`, CF's personal account).
 
-The site is plain HTML/CSS in `site/` — no build step, no framework, no
-third-party trackers or analytics. The only files that get published are the
-ones in `site/`; the extension code at the repo root is not part of the site.
+## 1. Create the Pages project
+1. Cloudflare dashboard > Workers & Pages > Create > Pages > Upload assets (or connect cfranci/TabView once the branch is pushed).
+2. Project name `tabview`, no build command, output directory `site`. Default URL `tabview.pages.dev`.
+3. Pages serves `privacy.html` at `/privacy` and `upgrade.html` at `/upgrade` automatically, so https://tabview.co/privacy works with no rewrite.
 
-## Option A — Git-connected Pages project (recommended)
+## 2. DNS records to ADD in the tabview.co zone
+| Type | Name | Content | Proxy |
+|---|---|---|---|
+| CNAME | `tabview.co` (`@`, flattened at apex) | `tabview.pages.dev` | Proxied |
+| CNAME | `www` | `tabview.pages.dev` | Proxied |
 
-1. Push this branch (or `main`, once CF chooses) to GitHub.
-2. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**.
-3. Pick the `TabView` repo.
-4. Set the Pages project name to **`tabview`** (this makes the default
-   Pages URL `tabview.pages.dev`).
-5. Build settings:
-   - **Build command:** *(leave empty — no build step)*
-   - **Build output directory:** `site`
-6. Save and deploy. Cloudflare builds from the repo and publishes `site/`
-   as-is, including `index.html`, `privacy.html`, `upgrade.html`, `404.html`,
-   `styles.css`, `icon128.png`, and `_headers`.
+Add both through Pages > tabview > Custom domains (`tabview.co`, then `www.tabview.co`), which creates the records and the certificate. Optionally add a Redirect Rule from `www.tabview.co/*` to `https://tabview.co/${1}` (301) so the apex stays canonical.
 
-## Option B — Direct upload (no Git connection)
+**Leave alone:** the 3 MX records `route1/2/3.mx.cloudflare.net`, the SPF TXT `v=spf1 include:_spf.mx.cloudflare.net ~all`, and the DKIM TXT `cf2024-1._domainkey` (Cloudflare Email Routing: support@tabview.co forwards to That LLC Gmail). There are no A/AAAA/CNAME records on the apex or www today, so nothing gets replaced.
 
-1. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Upload assets**.
-2. Name the project **`tabview`**.
-3. Upload the contents of the `site/` folder (not the folder itself).
-4. Deploy. Re-upload the folder on each change.
+## 3. Ship home + privacy first (optional)
+Upload `site/` without `upgrade.html` (and remove the upgrade links from index.html for that deploy), then add the upgrade page after CF reviews PREMIUM.md.
 
-## DNS — one record, added later
+## 4. Verify
+`curl -sI https://tabview.co/` returns 200, `curl -sI https://tabview.co/privacy` returns 200, `curl -sI https://www.tabview.co/` returns 200 or 301, and `dig MX tabview.co` still shows the route1-3 records. Then set the CWS listing's privacy URL to https://tabview.co/privacy.
 
-After the Pages project exists, add this single record in the
-**endpoints.one** zone (Cloudflare DNS):
+## Apex redirect: endpoints.one -> tabview (OLD PLAN, pending CF)
 
-| Type  | Name     | Content            | Proxy status |
-|-------|----------|---------------------|--------------|
-| CNAME | `tabview` | `tabview.pages.dev` | On (proxied) |
-
-Then in the Pages project, add the custom domain
-`tabview.endpoints.one` (Pages → Custom domains → Set up a custom domain).
-Cloudflare will create/verify the record and issue the certificate. Do not
-add a second CNAME for the same name.
-
-## Deploy only index + privacy first (skip upgrade.html)
-
-If CF wants the home and privacy pages live before the upgrade draft is
-ready, publish a copy of `site/` without `upgrade.html`:
-
-```bash
-# From the repo root, in a scratch folder (not committed):
-mkdir -p /tmp/tabview-site-first
-cp site/index.html site/privacy.html site/styles.css site/icon128.png site/_headers /tmp/tabview-site-first/
-# Upload /tmp/tabview-site-first as the Pages project (Option B above),
-# or temporarily move site/upgrade.html out of the repo, deploy, then restore it.
-```
-
-The home page links to `upgrade.html`, so that link will 404 (served by
-`404.html`) until the full `site/` is deployed. The privacy page has no
-dependency on `upgrade.html`. When ready, deploy the full `site/` folder
-including `upgrade.html` — no other change is needed.
-
-## Before going live — CF decisions
-
-- Replace the `https://chromewebstore.google.com/detail/tabview/amckklnjhhkfaaenlfegbgpgfleamlgb` link in `site/index.html` with the real
-  Chrome Web Store URL once the listing is published.
-- Review `site/upgrade.html` (it is marked **DRAFT, not live**): confirm the
-  free/premium split, prices, billing options, and the 30-day trial in
-  `PREMIUM.md` before wiring in real Polar.sh checkout.
-- Confirm the privacy policy wording against the final extension version.
-
-## Apex redirect: endpoints.one -> tabview.endpoints.one
+> Written when tabview.endpoints.one was the target. Now that tabview.co is canonical, CF needs to decide whether endpoints.one should redirect to https://tabview.co instead, or not at all. If it redirects, swap the target URL below for https://tabview.co. Leave tabview.endpoints.one unused.
 
 Do this **only after** https://tabview.endpoints.one is live and verified
 (Option A/B above, DNS CNAME in place, custom domain attached, page loads
