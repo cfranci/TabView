@@ -174,3 +174,25 @@ footer img { display: block; width: 64px; height: 64px; }
   .prose h1 { font-size: 30px; }
   .site-nav { display: none; }
 }
+
+/* --- Pro waitlist form (upgrade.html) --- */
+.waitlist-plans { max-width: 640px; margin: 34px auto 0; text-align: left; }
+.waitlist-form { max-width: 520px; margin: 34px auto 0; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.waitlist-form label { font-size: 14px; font-weight: 600; color: #fff; margin-top: 10px; }
+.waitlist-form .optional { color: var(--muted); font-weight: 400; }
+.waitlist-form input[type="email"], .waitlist-form input[type="tel"] {
+  background: #1a1a1a; border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); padding: 12px 14px; font-size: 15px; width: 100%;
+}
+.waitlist-form input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.waitlist-form .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; }
+.waitlist-form .consent input { margin-top: 3px; flex: none; width: 18px; height: 18px; }
+.waitlist-form .consent label { margin-top: 0; font-weight: 400; font-size: 14px; color: #c9c9c9; }
+.waitlist-form .honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.waitlist-form .button { margin-top: 18px; }
+.waitlist-form .helper { margin-top: 12px; color: var(--muted); font-size: 14px; text-align: center; }
+.waitlist-status { margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
+.waitlist-status.ok { color: #9fd6a8; }
+.waitlist-status.error { color: #ff9d9d; }
+.under-form { margin-top: 34px; color: var(--muted); font-size: 15px; }
+.under-form .button { display: inline-flex; width: auto; margin: 10px 0 0 8px; padding: 10px 22px; }

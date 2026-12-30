@@ -1,0 +1,15 @@
+# Cloudflare Pages config for tabview.co.
+# Run wrangler from this directory (the worktree root, next to site/).
+# Static assets are served from site/; Pages Functions live in functions/.
+# wrangler.toml and migrations/ are NOT served as static assets.
+
+name = "tabview"
+pages_build_output_dir = "site"
+migrations_dir = "migrations"
+
+[[d1_databases]]
+binding = "WAITLIST_DB"
+database_name = "tabview-waitlist"
+# Placeholder: replace with the real id from `wrangler d1 create tabview-waitlist`
+# (see site/WAITLIST.md). Do not deploy with this placeholder.
+database_id = "REPLACE_AFTER_CREATE"
